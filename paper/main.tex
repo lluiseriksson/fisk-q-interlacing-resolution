@@ -1,0 +1,818 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{mathtools}
+\usepackage{microtype}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage[hidelinks]{hyperref}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\Hq}{\mathcal{H}_q}
+\newcommand{\Hqp}{\mathcal{H}_q^+}
+\newcommand{\Ha}{\mathcal{H}_\alpha}
+\newcommand{\Dq}{D_q}
+\newcommand{\Dqsym}{D_q^{\mathrm{sym}}}
+\newcommand{\qint}[1]{[#1]_q}
+\newcommand{\qbinom}[2]{\begin{bmatrix}#1\\#2\end{bmatrix}_q}
+\newcommand{\sep}{\operatorname{sep}}
+\newcommand{\RePart}{\operatorname{Re}}
+\newcommand{\ImPart}{\operatorname{Im}}
+\newcommand{\sgn}{\operatorname{sgn}}
+\newcommand{\lc}{\operatorname{lc}}
+
+\title{Complete Resolution of Fisk's Four Open Questions on $q$-Interlacing and Affine Root Separation}
+\author{Lluis Eriksson}
+\date{December 14, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+In his monograph \emph{Polynomials, roots, and interlacing} (2008, \texttt{arXiv:math/0612833}, Chapter~11 and Questions~101, 102, 103, and 104), Steve Fisk posed four consecutive open problems on polynomials whose roots are separated by an affine map $\alpha(x) = qx + b$. We resolve all four questions completely and unconditionally.
+\begin{enumerate}[label=(\arabic*), leftmargin=2em, itemsep=2pt]
+\item \textbf{Question~101 (Sharp $q$-Newton inequality).} For every $q > 0$, every $n \ge 2$, every polynomial $f(x) = \sum_{i=0}^n a_i x^i$ whose roots are positive and $q$-separated, and every $0 \le k \le n - 2$, we prove the sharp inequality
+\[
+\frac{a_{k+1}^2}{a_k a_{k+2}} \ge \frac{1}{q} \cdot \frac{\qint{k+2}\qint{n-k}}{\qint{k+1}\qint{n-k-1}},
+\]
+improving Fisk's factor $4/(q+1)^2$ to the exact constant $1/q$, with equality if and only if $q = 1$ and all roots coincide, or $q \neq 1$ and $f(x) = c \prod_{j=0}^{n-1}(x - \lambda \tilde{q}^j)$ for $\tilde{q} = \max(q, q^{-1})$, $\lambda > 0$, and $c \neq 0$.
+\item \textbf{Question~102 (Symmetric $q$-derivative $\Dqsym$).} We refute Fisk's question asking whether $\Dqsym$ maps $\Hqp$ into $\mathcal{H}_{q^{1/2}}$ for all $q > 1$ and establish the complete root-separation trichotomy governed by two algebraic constants: the golden ratio $\phi = (1+\sqrt{5})/2$ and the square of the supergolden ratio $q_* = \psi^2 \approx 2.1478990357$ (the unique real root of $q^3 - q^2 - 2q - 1 = 0$). Specifically, $\Dqsym f$ is always real-rooted for $f \in \Hqp$, yet: (i) for $1 < q < \phi$, $\Dqsym f$ can attain an exact double root (so $\min \sep = 1$); (ii) at $q = \phi$, all roots are strictly simple while $\inf \sep = 1$; (iii) for $q > \phi$, $\sep(\Dqsym f) > q^2/(q+1)$ universally with sharp infimum $q^2/(q+1)$; and (iv) $\Dqsym(\Hqp) \subseteq \mathcal{H}_{q^{1/2}}^+$ holds if and only if $q \ge q_*$.
+\item \textbf{Question~103 (Complex perturbation $f + i \alpha f$).} For every orientation-preserving affine map $\alpha(x) = qx + b$ ($q > 0$, $(q,b) \neq (1,0)$) and every real polynomial $f$ satisfying $f \succeq \alpha^2 f$, we prove that all non-fixed-point roots of $f + i \alpha f$ lie in the open lower half-plane and that $g(x) = \prod_{k=1}^n (x - \RePart z_k)$ satisfies $f \succeq g \succeq \alpha f$ (strictly when $f$ does not vanish at the fixed point of $\alpha$). We also show that weakening $f \succeq \alpha^2 f$ to $f \succeq \alpha f$ fails already at degree $n = 2$.
+\item \textbf{Question~104 ($q$-Charlier polynomials).} For every $q > 1$, every $a > 0$ (strictly strengthening Fisk's hypothesis $a > 1$), and every $n \ge 1$, we prove via four universal shift identities that the $q$-Charlier polynomial $C_n(x,a;q)$ has $n$ simple positive roots satisfying the affine separation $r_{k+1}^{(n)} > q r_k^{(n)} + 1 > q r_k^{(n)}$ and strict interlacing $r_k^{(n)} < r_k^{(n-1)} < (r_{k+1}^{(n)} - 1)/q$.
+\end{enumerate}
+All exact algebraic identities, rational counterexamples, double-root certificates, high-precision checks, and an \texttt{Init}-only Lean~4.36.0 formalization are publicly available at \url{https://github.com/lluiseriksson/fisk-q-interlacing-resolution}.
+\end{abstract}
+
+\section{Introduction and Preliminaries}\label{sec:intro}
+
+The geometry of zeros of polynomials under linear operators and affine transformations is a central theme connecting classical analysis, orthogonal polynomials, and combinatorics. In Chapter~11 of his monograph \emph{Polynomials, roots, and interlacing}~\cite{Fisk2008}, Steve Fisk systematically studied polynomials whose roots satisfy an affine separation condition, posing four consecutive open questions (Questions~101, 102, 103, and 104 in his master problem list) that remained unresolved. The purpose of this paper is to give complete, self-contained proofs resolving all four problems.
+
+\subsection{Interlacing and Affine Separation}
+
+Let $\mathcal{H} \subset \mathbb{R}[x]$ denote the set of nonzero real polynomials with all real roots. For $f, g \in \mathcal{H}$ of degree $n \ge 1$ with roots $r_1 \le r_2 \le \dots \le r_n$ and $s_1 \le s_2 \le \dots \le s_n$, we follow Fisk's convention~\cite{Fisk2008} and write $f \succeq g$ (respectively, $f \succ g$) if
+\[
+s_1 \le r_1 \le s_2 \le r_2 \le \dots \le s_n \le r_n
+\qquad (\text{respectively, } s_1 < r_1 < s_2 < r_2 < \dots < s_n < r_n).
+\]
+For a real polynomial $f$ and an affine map $\alpha(x) = qx + b$ with $q > 0$, we define $(\alpha f)(x) = f(qx + b)$ and $\Ha = \{ f \in \mathcal{H} : f \succeq \alpha f \}$. When $\alpha(x) = qx$, we write $\Hq = \Ha$, and we denote by $\Hqp(n)$ the class of degree-$n$ real polynomials whose roots are strictly positive and $q$-separated:
+\[
+0 < r_1 \le r_2 \le \dots \le r_n, \qquad \frac{r_{j+1}}{r_j} \ge \max(q, q^{-1}) \quad (1 \le j \le n-1).
+\]
+For $q \neq 1$, these roots are automatically distinct and strictly increasing. For any polynomial $p$ with positive real roots $0 < t_1 \le t_2 \le \dots \le t_m$ ($m \ge 2$), we define its multiplicative root separation by
+\[
+\sep(p) := \min_{1 \le j \le m-1} \frac{t_{j+1}}{t_j} \ge 1.
+\]
+We also use the standard $q$-integers $\qint{m} := 1 + q + \dots + q^{m-1}$ for integers $m \ge 0$ (with $\qint{0} = 0$, and $\qint{m} = (q^m - 1)/(q - 1)$ for $q \neq 1$), $q$-factorials $\qint{m}! := \prod_{j=1}^m \qint{j}$, and $q$-binomial coefficients $\qbinom{n}{k} := \qint{n}!/(\qint{k}!\qint{n-k}!)$.
+
+\begin{lemma}[Characterization of $\Ha$]\label{lem:affine-char}
+Let $\alpha(x) = qx + b$ with $q > 0$ and $(q,b) \neq (1,0)$, and let $f \in \mathcal{H}$ have degree $n \ge 1$ and roots $r_1 \le r_2 \le \dots \le r_n$. Then $f \succeq \alpha f$ holds if and only if one of the following holds:
+\begin{enumerate}[label=(\roman*), leftmargin=2em, itemsep=1pt]
+\item $q = 1$, $b > 0$, and $r_{j+1} - r_j \ge b$ for all $1 \le j \le n - 1$;
+\item $q > 1$, $r_1 \ge x_*$, and $r_{j+1} - x_* \ge q(r_j - x_*)$ for all $1 \le j \le n - 1$, where $x_* = -b/(q-1)$ is the unique fixed point of $\alpha$;
+\item $0 < q < 1$, $r_n \le x_*$, and $x_* - r_j \ge q^{-1}(x_* - r_{j+1})$ for all $1 \le j \le n - 1$, where $x_* = b/(1-q)$ is the unique fixed point of $\alpha$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Since $q > 0$, the roots of $\alpha f(x) = f(qx + b)$ are $s_j = \alpha^{-1}(r_j) = (r_j - b)/q$, ordered as $s_1 \le \dots \le s_n$. The condition $f \succeq \alpha f$ is equivalent to $s_j \le r_j$ for $1 \le j \le n$ and $r_j \le s_{j+1}$ for $1 \le j \le n-1$. When $q = 1$, $s_j = r_j - b \le r_j$ forces $b > 0$ (since $(q,b) \neq (1,0)$), and $r_j \le r_{j+1} - b$ gives (i). When $q > 1$, $s_j \le r_j \iff (q-1)r_j \ge -b \iff r_j \ge x_*$ (equivalently $r_1 \ge x_*$), and $r_j \le s_{j+1} \iff q r_j + b \le r_{j+1} \iff r_{j+1} - x_* \ge q(r_j - x_*)$, giving (ii). When $0 < q < 1$, $s_j \le r_j \iff (1-q)r_j \le b \iff r_j \le x_*$ (equivalently $r_n \le x_*$), and $r_j \le s_{j+1} \iff q r_j + b \le r_{j+1} \iff q(r_j - x_*) \le r_{j+1} - x_* \iff x_* - r_j \ge q^{-1}(x_* - r_{j+1})$, giving (iii).
+\end{proof}
+
+\subsection{The \texorpdfstring{$q$}{q}-Derivative and Reversal}
+
+For $q > 0$, $q \neq 1$, the Jackson $q$-derivative of a polynomial $f(x) = \sum_{i=0}^n a_i x^i$ is
+\[
+(\Dq f)(x) := \frac{f(qx) - f(x)}{(q - 1)x} = \sum_{i=1}^n \qint{i} a_i x^{i-1},
+\]
+and at $q = 1$ we set $D_1 f := f'$. The reversal of a degree-$n$ polynomial $f$ with $f(0) \neq 0$ is $f^{\mathrm{rev}}(x) := x^n f(1/x) = \sum_{i=0}^n a_{n-i} x^i$.
+
+\begin{lemma}[$q$-Rolle and Reversal Preservation]\label{lem:qrolle}
+Let $q > 1$, $n \ge 2$, and $f \in \Hqp(n)$ with roots $0 < r_1 < \dots < r_n$ satisfying $r_{j+1} \ge q r_j$. Then:
+\begin{enumerate}[label=(\roman*), leftmargin=2em, itemsep=1pt]
+\item $f^{\mathrm{rev}} \in \Hqp(n)$, with roots $0 < r_n^{-1} < \dots < r_1^{-1}$ satisfying $r_j^{-1}/r_{j+1}^{-1} = r_{j+1}/r_j \ge q$.
+\item $\Dq f \in \Hqp(n-1)$ has $n - 1$ simple positive roots $0 < s_1 < \dots < s_{n-1}$ satisfying
+\[
+r_j \le s_j \le \frac{r_{j+1}}{q} \qquad (1 \le j \le n-1),
+\]
+and consequently $s_{j+1} / s_j \ge q$ for every $1 \le j \le n - 2$. Moreover, for each $1 \le j \le n - 1$, $s_j = r_j$ holds if and only if $r_{j+1} = q r_j$, in which case $s_j = r_j = r_{j+1}/q$; otherwise $r_j < s_j < r_{j+1}/q$ strictly.
+\item If $n \ge 3$ and $s_{j+1}/s_j = q$ for some $1 \le j \le n - 2$, then $r_{j+1}/r_j = r_{j+2}/r_{j+1} = q$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Part~(i) is immediate since the roots of $f^{\mathrm{rev}}$ are $r_n^{-1} < \dots < r_1^{-1}$.
+
+For (ii), assume without loss of generality that $f$ is monic, so $\lc(\Dq f) = \qint{n} > 0$. Since $r_{j+1}/q \ge r_j$ for each $j$, the roots of $f(qx)$ are $r_j/q$ and satisfy
+\[
+\frac{r_1}{q} < r_1 \le \frac{r_2}{q} < r_2 \le \dots \le \frac{r_n}{q} < r_n.
+\]
+Fix $j \in \{1, \dots, n-1\}$. If $r_{j+1} = q r_j$, then $f(r_j) = 0$ and $f(q r_j) = f(r_{j+1}) = 0$, so $(\Dq f)(r_j) = 0$. If instead $r_j < r_{j+1}/q$, evaluate $(\Dq f)(x) = (f(qx) - f(x))/((q-1)x)$ at the two endpoints:
+\begin{itemize}[leftmargin=2em, itemsep=1pt]
+\item At $x = r_j$: $f(r_j) = 0$, while $r_j < q r_j < r_{j+1}$ lies strictly between the $j$-th and $(j+1)$-st roots of $f$, so $\sgn(f(q r_j)) = (-1)^{n-j}$, hence $\sgn((\Dq f)(r_j)) = (-1)^{n-j}$.
+\item At $x = r_{j+1}/q$: $f(q x) = f(r_{j+1}) = 0$, while $r_j < r_{j+1}/q < r_{j+1}$ again has $\sgn(f(r_{j+1}/q)) = (-1)^{n-j}$, hence $\sgn((\Dq f)(r_{j+1}/q)) = -(-1)^{n-j} = (-1)^{n-j-1}$.
+\end{itemize}
+By the Intermediate Value Theorem, $\Dq f$ has a root $s_j \in (r_j, r_{j+1}/q)$. Since the $n - 1$ sets $\{r_j\}$ (when $r_{j+1} = q r_j$) and $(r_j, r_{j+1}/q)$ (when $r_{j+1} > q r_j$) are pairwise disjoint (as $r_{j+1}/q < r_{j+1}$) and $\deg(\Dq f) = n - 1$, these $s_1 < \dots < s_{n-1}$ are all the roots of $\Dq f$, each simple. In particular, $s_j \le r_{j+1}/q$ and $s_{j+1} \ge r_{j+1}$, so $s_{j+1}/s_j \ge q$.
+
+For (iii), equality $s_{j+1}/s_j = q$ forces $s_j = r_{j+1}/q$ and $s_{j+1} = r_{j+1}$ simultaneously. By (ii), $s_j = r_{j+1}/q$ occurs only when $r_{j+1} = q r_j$, and $s_{j+1} = r_{j+1}$ occurs only when $r_{j+2} = q r_{j+1}$.
+\end{proof}
+
+\section{Resolution of Fisk Question 101: Sharp \texorpdfstring{$q$}{q}-Newton Inequality}\label{sec:fq101}
+
+In~\cite[Question~101 and Chapter~11]{Fisk2008}, Fisk proved by repeated $q$-differentiation and the ordinary quadratic discriminant $c_1^2 \ge 4 c_0 c_2$ that any $f(x) = \sum_{i=0}^n a_i x^i \in \Hqp(n)$ satisfies
+\[
+\frac{a_{k+1}^2}{a_k a_{k+2}} \ge \frac{4}{(q+1)^2} \cdot \frac{\qint{k+2}\qint{n-k}}{\qint{k+1}\qint{n-k-1}},
+\]
+and asked (Question~101) to find the sharp bound on $a_{k+1}^2 / (a_k a_{k+2})$. Replacing the ordinary discriminant by the exact quadratic $q$-separation identity resolves Question~101 completely.
+
+\begin{theorem}[Resolution of Fisk Question 101]\label{thm:fq101}
+Let $q > 0$, let $n \ge 2$, and let $f(x) = \sum_{i=0}^n a_i x^i \in \Hqp(n)$. Then for every $0 \le k \le n - 2$,
+\begin{equation}\label{eq:fq101}
+\frac{a_{k+1}^2}{a_k a_{k+2}} \ge \frac{1}{q} \cdot \frac{\qint{k+2}\qint{n-k}}{\qint{k+1}\qint{n-k-1}}.
+\end{equation}
+Equality holds for a given $k$ (and equivalently for all $0 \le k \le n - 2$) if and only if $q = 1$ and all roots of $f$ are equal, or $q \neq 1$ and $f$ is a geometric polynomial $f(x) = c \prod_{j=0}^{n-1}(x - \lambda \tilde{q}^j)$ with $\tilde{q} = \max(q, q^{-1})$, $\lambda > 0$, and $c \neq 0$.
+\end{theorem}
+
+\begin{proof}
+Observe first that the right-hand side of~\eqref{eq:fq101} is invariant under $q \mapsto q^{-1}$: using $[m]_{q^{-1}} = q^{-(m-1)}\qint{m}$,
+\[
+\frac{1}{q^{-1}} \cdot \frac{[k+2]_{q^{-1}}[n-k]_{q^{-1}}}{[k+1]_{q^{-1}}[n-k-1]_{q^{-1}}}
+= q \cdot \frac{q^{-(k+1)}\qint{k+2} \cdot q^{-(n-k-1)}\qint{n-k}}{q^{-k}\qint{k+1} \cdot q^{-(n-k-2)}\qint{n-k-1}}
+= \frac{1}{q} \cdot \frac{\qint{k+2}\qint{n-k}}{\qint{k+1}\qint{n-k-1}}.
+\]
+When $q = 1$,~\eqref{eq:fq101} reduces to the classical Newton inequality $a_{k+1}^2 / (a_k a_{k+2}) \ge (k+2)(n-k)/((k+1)(n-k-1))$ with equality if and only if all roots coincide. Thus we may assume $q > 1$.
+
+For any $0 \le k \le n - 2$, set $g := \Dq^k f$ and $Q := \Dq^{n-k-2}(g^{\mathrm{rev}})$. By Lemma~\ref{lem:qrolle}(i) and~(ii), $g \in \Hqp(n-k)$, $g^{\mathrm{rev}} \in \Hqp(n-k)$, and $Q \in \Hqp(2)$. Explicitly, writing $f(x) = \sum_{i=0}^n a_i x^i$, we have
+\[
+g(x) = \sum_{j=0}^{n-k} \frac{\qint{j+k}!}{\qint{j}!} a_{j+k} x^j,
+\qquad
+g^{\mathrm{rev}}(x) = \sum_{m=0}^{n-k} \frac{\qint{n-m}!}{\qint{n-k-m}!} a_{n-m} x^m,
+\]
+and applying $\Dq^{n-k-2}$ extracts the three top coefficients of $g^{\mathrm{rev}}$ ($m = n-k-2, n-k-1, n-k$), giving the quadratic $Q(x) = c_0 + c_1 x + c_2 x^2$ with
+\begin{align*}
+c_0 &= \frac{\qint{n-k-2}!}{\qint{0}!} \cdot \frac{\qint{k+2}!}{\qint{2}!} a_{k+2}, \\
+c_1 &= \frac{\qint{n-k-1}!}{\qint{1}!} \cdot \frac{\qint{k+1}!}{\qint{1}!} a_{k+1}, \\
+c_2 &= \frac{\qint{n-k}!}{\qint{2}!} \cdot \frac{\qint{k}!}{\qint{0}!} a_k.
+\end{align*}
+Since $Q \in \Hqp(2)$, its roots $0 < \rho_1 < \rho_2$ satisfy $\rho_2 \ge q \rho_1$. By Vieta's formulas, $c_1/c_2 = -(\rho_1 + \rho_2)$ and $c_0/c_2 = \rho_1 \rho_2$, which yield the exact algebraic factorization
+\begin{equation}\label{eq:quad-sep}
+q c_1^2 - (q+1)^2 c_0 c_2 = c_2^2 \big(q(\rho_1 + \rho_2)^2 - (q+1)^2 \rho_1 \rho_2\big) = c_2^2 (\rho_2 - q \rho_1)(q \rho_2 - \rho_1) \ge 0,
+\end{equation}
+because $\rho_2 \ge q \rho_1$ and $q \rho_2 \ge q^2 \rho_1 > \rho_1$. Substituting $c_0, c_1, c_2$ into $c_1^2 / (c_0 c_2) \ge (q+1)^2 / q = \qint{2}^2 / q$, the factor $\qint{2}^2$ cancels identically:
+\begin{align*}
+\frac{c_1^2}{c_0 c_2}
+&= \frac{\qint{n-k-1}!^2 \qint{k+1}!^2}{\qint{n-k-2}! \qint{n-k}! \qint{k+2}! \qint{k}!} \cdot \qint{2}^2 \cdot \frac{a_{k+1}^2}{a_k a_{k+2}} \\
+&= \qint{2}^2 \cdot \frac{\qint{k+1}\qint{n-k-1}}{\qint{k+2}\qint{n-k}} \cdot \frac{a_{k+1}^2}{a_k a_{k+2}}
+\ge \frac{\qint{2}^2}{q}.
+\end{align*}
+Dividing both sides by $\qint{2}^2 > 0$ gives~\eqref{eq:fq101}.
+
+For the equality characterization, note that~\eqref{eq:quad-sep} holds with equality if and only if $\rho_2 = q \rho_1$. By induction on the number of $\Dq$-steps using Lemma~\ref{lem:qrolle}(iii): if $h \in \Hqp(m)$ ($m \ge 3$) has $\Dq h$ with all consecutive root ratios equal to $q$, then applying Lemma~\ref{lem:qrolle}(iii) to every consecutive pair of roots of $\Dq h$ forces every consecutive root ratio of $h$ to equal $q$. Stepping backward $n - k - 2$ times from $Q$ to $g^{\mathrm{rev}}$, reversing to $g$, and stepping backward $k$ times from $g$ to $f$, we conclude that $\rho_2 = q \rho_1$ if and only if $r_{j+1}/r_j = q$ for every $1 \le j \le n - 1$, i.e., $f(x) = c \prod_{j=0}^{n-1}(x - \lambda q^j)$. Conversely, if $f(x) = c \prod_{j=0}^{n-1}(x - \lambda q^j)$, then the $q$-binomial theorem gives $a_i = c (-\lambda)^{n-i} q^{\binom{n-i}{2}} \qbinom{n}{i}$, for which
+\[
+\frac{a_{k+1}^2}{a_k a_{k+2}}
+= q^{2\binom{n-k-1}{2} - \binom{n-k}{2} - \binom{n-k-2}{2}} \frac{\qbinom{n}{k+1}^2}{\qbinom{n}{k}\qbinom{n}{k+2}}
+= \frac{1}{q} \cdot \frac{\qint{k+2}\qint{n-k}}{\qint{k+1}\qint{n-k-1}}
+\]
+identically.
+\end{proof}
+
+\begin{remark}
+In cleared-denominator form,
+\[
+q \qint{k+1}\qint{n-k-1} a_{k+1}^2 \ge \qint{k+2}\qint{n-k} a_k a_{k+2}
+\]
+also holds when $f \in \Hq$ vanishes at $x = 0$: if $f(x) = x g(x)$, the $k = 0$ case reduces to $q a_1^2 \ge 0$, and for $k \ge 1$ the shifted inequality for $g$ has the strictly larger factor $\qint{k+1}/\qint{k} > \qint{k+2}/\qint{k+1}$ (since $\qint{k+1}^2 - \qint{k}\qint{k+2} = q^k > 0$). Notice also that the improvement over Fisk's bound is the factor $(q+1)^2/(4q) > 1$ for all $q \neq 1$, which diverges linearly as $q \to \infty$.
+\end{remark}
+
+\section{Resolution of Fisk Question 102: Symmetric \texorpdfstring{$q$}{q}-Derivative Trichotomy}\label{sec:fq102}
+
+For $q > 1$, the symmetric $q$-derivative of a polynomial $f$ is defined by
+\[
+(\Dqsym f)(x) := \frac{f(qx) - f(q^{-1} x)}{(q - q^{-1})x}.
+\]
+In~\cite[Question~102]{Fisk2008}, Fisk asked whether $\Dqsym$ maps $\Hq$ into $\mathcal{H}_{q^{1/2}}$ (that is, whether $f \in \Hqp(n)$ implies $\Dqsym f \in \mathcal{H}_{q^{1/2}}^+(n-1)$). We show that the answer is \emph{no} for all $1 < q < q_* \approx 2.147899$ and \emph{yes} for all $q \ge q_*$, uncovering two exact algebraic phase transitions.
+
+Let $\phi := (1 + \sqrt{5})/2 \approx 1.6180339887$ be the golden ratio (the unique positive root of $\phi^2 - \phi - 1 = 0$), and let $q_* := \psi^2 \approx 2.1478990357$ be the square of the supergolden ratio $\psi \approx 1.4655712319$ (where $\psi^3 - \psi^2 - 1 = 0$, so $q_*$ is the unique real root of $q^3 - q^2 - 2q - 1 = 0$, equivalently $q_*^2/(q_* + 1) = q_*^{1/2}$).
+
+\begin{theorem}[Complete Resolution of Fisk Question 102]\label{thm:fq102}
+Let $q > 1$. For every $n \ge 2$ and every $f \in \Hqp(n)$, the polynomial $\Dqsym f$ has $n - 1$ positive real roots $0 < t_1 \le t_2 \le \dots \le t_{n-1}$. Moreover, the minimal root separation over $\Hqp := \bigcup_{n \ge 3} \Hqp(n)$ obeys the exact trichotomy:
+\begin{enumerate}[label=(\roman*), leftmargin=2em, itemsep=2pt]
+\item \textbf{Double-root attainment ($1 < q < \phi$).} There exists $f \in \Hqp(n_0(q))$ such that $\Dqsym f$ has an exact double root at $x = q$, where $n_0(q) \ge 4$ is the unique integer satisfying $q^{n_0 - 3}(q + 1 - q^2) \le 1 < q^{n_0 - 2}(q + 1 - q^2)$. In particular, $\min_{f \in \Hqp} \sep(\Dqsym f) = 1$ is attained.
+\item \textbf{Golden-ratio boundary ($q = \phi$).} Every $f \in \mathcal{H}_\phi^+(n)$ has strictly simple roots for $D_\phi^{\mathrm{sym}} f$ (that is, $\sep(D_\phi^{\mathrm{sym}} f) > 1$), yet $\inf_{f \in \mathcal{H}_\phi^+} \sep(D_\phi^{\mathrm{sym}} f) = 1$, approached by the geometric family $f_n(x) = \prod_{j=0}^{n-1}(x - \phi^j)$ with exact ratio $1 + \phi^{-n} \searrow 1$.
+\item \textbf{Strict separation regime ($q > \phi$).} Every $f \in \Hqp(n)$ ($n \ge 3$) satisfies the strict lower bound
+\begin{equation}\label{eq:fq102-bound}
+\sep(\Dqsym f) > \frac{q^2}{q + 1} > 1,
+\end{equation}
+and the constant $q^2/(q + 1)$ is sharp: $\inf_{f \in \Hqp} \sep(\Dqsym f) = q^2/(q + 1)$, approached by $f_n(x) = \prod_{j=0}^{n-1}(x - q^j)$ with exact ratio $\frac{q^2}{q+1}(1 + q^{-n})$.
+\item \textbf{Answer to Fisk Question~102.} The inclusion $\Dqsym(\Hqp) \subseteq \mathcal{H}_{q^{1/2}}^+$ holds if and only if $q \ge q_* = \psi^2$, where $q_*$ is the unique real root of $q^3 - q^2 - 2q - 1 = 0$. For every $1 < q < q_*$, the geometric family $f_n$ violates $\sep(\Dqsym f_n) \ge q^{1/2}$ for all sufficiently large $n$.
+\end{enumerate}
+\end{theorem}
+
+\subsection{Operator Identity, Real-Rootedness, and Exact Geometric Spectrum}
+
+\begin{lemma}\label{lem:dqsym-op}
+For every $q > 1$ and every polynomial $f \in \mathbb{R}[x]$, letting $h := \Dq f$, we have the exact operator identity
+\begin{equation}\label{eq:dqsym-id}
+(\Dqsym f)(x) = \frac{q}{q + 1}\Big(h(x) + q^{-1} h(q^{-1} x)\Big).
+\end{equation}
+If $f \in \Hqp(n)$ ($n \ge 2$) and $0 < s_1 < \dots < s_{n-1}$ are the roots of $h = \Dq f$, then $\Dqsym f$ has $n - 1$ positive real roots $0 < t_1 \le \dots \le t_{n-1}$ satisfying $s_j \le t_j \le q s_j$ for all $1 \le j \le n - 1$.
+\end{lemma}
+
+\begin{proof}
+Directly from the definition,
+\[
+\frac{f(qx) - f(q^{-1} x)}{(q - q^{-1})x}
+= \frac{q}{q + 1}\left(\frac{f(qx) - f(x)}{(q - 1)x} + \frac{1}{q} \cdot \frac{f(x) - f(q^{-1} x)}{(q - 1)(q^{-1} x)}\right)
+= \frac{q}{q + 1}\big(h(x) + q^{-1} h(q^{-1} x)\big).
+\]
+By Lemma~\ref{lem:qrolle}(ii), $h \in \Hqp(n-1)$ has simple positive roots $0 < s_1 < \dots < s_{n-1}$ with $s_{j+1} \ge q s_j$. The roots of $h(q^{-1} x)$ are $q s_1 < \dots < q s_{n-1}$, which interlace those of $h(x)$:
+\[
+s_1 < q s_1 \le s_2 < q s_2 \le \dots \le s_{n-1} < q s_{n-1}.
+\]
+Furthermore, $\lc(h(q^{-1} x)) = q^{-(n-1)} \lc(h)$ has the same sign as $\lc(h)$. By Obreschkoff's theorem~\cite{Fisk2008}, every positive linear combination $h(x) + c h(q^{-1} x)$ ($c > 0$) has all real roots, and its $j$-th root $t_j$ lies in the closed interval $[s_j, q s_j]$ (explicitly, any common root $q s_j = s_{j+1}$ factors out, and the remaining strictly interlacing roots produce sign changes on every open subinterval).
+\end{proof}
+
+\begin{lemma}[Exact Spectrum of $\Dqsym f_n$]\label{lem:fn-spectrum}
+For $q > 1$, $n \ge 3$, and $f_n(x) = \prod_{j=0}^{n-1}(x - q^j) \in \Hqp(n)$, the roots of $\Dqsym f_n$ are exactly $q, q^2, \dots, q^{n-2}$ together with
+\[
+r_*(n, q) := \frac{q^{n-1}(q + 1)}{q^n + 1}.
+\]
+\end{lemma}
+
+\begin{proof}
+Since $f_n(qx) = q^n (x - q^{-1}) \prod_{j=0}^{n-2}(x - q^j)$ and $f_n(q^{-1} x) = q^{-n}(x - q^n) \prod_{j=1}^{n-1}(x - q^j)$, factoring out the $n - 2$ common roots $\prod_{j=1}^{n-2}(x - q^j)$ gives
+\[
+f_n(qx) - f_n(q^{-1} x) = \prod_{j=1}^{n-2}(x - q^j) \Big(q^n(x - q^{-1})(x - 1) - q^{-n}(x - q^{n-1})(x - q^n)\Big).
+\]
+Expanding the quadratic bracket yields
+\begin{align*}
+q^n(x^2 - (1 + q^{-1})x + q^{-1}) &- q^{-n}(x^2 - q^{n-1}(q + 1)x + q^{2n-1}) \\
+&= (q^n - q^{-n}) x^2 - (q^n + 1)(1 + q^{-1}) x \\
+&= x \Big((q^n - q^{-n}) x - q^{-1}(q^n + 1)(q + 1)\Big).
+\end{align*}
+Dividing by $(q - q^{-1}) x$ removes the factor $x$ and leaves the single additional root
+\[
+r_*(n, q) = \frac{q^{-1}(q^n + 1)(q + 1)}{q^n - q^{-n}}
+= \frac{q^{n-1}(q^n + 1)(q + 1)}{q^{2n} - 1}
+= \frac{q^{n-1}(q + 1)}{q^n + 1}. \qedhere
+\]
+\end{proof}
+
+\subsection{Proof of Theorem~\ref{thm:fq102}}
+
+\begin{proof}[Proof of Theorem~\ref{thm:fq102}]
+Real-rootedness and positivity of all $n - 1$ roots of $\Dqsym f$ follow from Lemma~\ref{lem:dqsym-op}. Set $g(x) := h(x) + q^{-1} h(q^{-1} x)$, where $h = \Dq f$ has simple roots $0 < s_1 < \dots < s_{n-1}$ with $s_{j+1} \ge q s_j$, and assume without loss of generality that $\lc(h) > 0$.
+
+\medskip
+\noindent\textbf{Step 1: Telescoping upper bound and proof of~(ii) and~(iii) ($q \ge \phi$).}
+Fix $j \in \{1, \dots, n - 1\}$ and consider any $x = \theta s_j$ with $\theta \in (1, q)$, so $s_j < x < q s_j \le s_{j+1}$ (with $s_n := \infty$) and $s_{j-1} \le q^{-1} s_j < q^{-1} x < s_j$ (with $s_0 := 0$). Neither $h(x)$ nor $h(q^{-1} x)$ vanishes, and their ratio satisfies
+\[
+\left|\frac{h(q^{-1} x)}{h(x)}\right|
+= \left(\prod_{m=1}^{j-1} \frac{q^{-1}\theta s_j - s_m}{\theta s_j - s_m}\right)
+  \cdot \frac{1 - q^{-1}\theta}{\theta - 1}
+  \cdot \left(\prod_{m=j+1}^{n-1} \frac{s_m - q^{-1}\theta s_j}{s_m - \theta s_j}\right).
+\]
+For $m < j$, $s_m > 0$ and $q > 1$ give $q^{-1}\theta s_j - s_m < q^{-1}(\theta s_j - s_m)$, so each factor in the first product is strictly less than $q^{-1}$. For $m > j$, since $y \mapsto (1 - q^{-1}\theta y)/(1 - \theta y)$ is strictly increasing on $(0, 1/\theta)$ and $s_j / s_m \le q^{-(m-j)}$, we have
+\[
+\frac{s_m - q^{-1}\theta s_j}{s_m - \theta s_j}
+= \frac{1 - q^{-1}\theta(s_j/s_m)}{1 - \theta(s_j/s_m)}
+\le \frac{1 - q^{-(m-j+1)}\theta}{1 - q^{-(m-j)}\theta}.
+\]
+Multiplying from $m = j$ to $m = n - 1$ telescopes identically to $(1 - q^{-(n-j)}\theta)/(\theta - 1)$, giving
+\begin{equation}\label{eq:dqsym-tele}
+\left|\frac{q^{-1} h(q^{-1} x)}{h(x)}\right|
+\le q^{-j} \cdot \frac{1 - q^{-(n-j)}\theta}{\theta - 1}
+< \frac{1}{q(\theta - 1)}.
+\end{equation}
+Whenever $q \ge \phi$, we have $1 + q^{-1} \le q$. For every $\theta \in [1 + q^{-1}, q)$,~\eqref{eq:dqsym-tele} implies $|q^{-1} h(q^{-1} x)/h(x)| < 1$, so $g(x)$ is nonzero and has the same sign as $h(x)$, namely $(-1)^{n-1-j}$. Moreover, if $q s_j < s_{j+1}$, then on $[q s_j, s_{j+1})$ we have $q^{-1} x \in [s_j, s_{j+1})$, so $h(x)$ and $h(q^{-1} x)$ have the same sign $(-1)^{n-1-j}$ (with $h(q^{-1} x) = 0$ only at $x = q s_j$), whence $g(x)$ again has sign $(-1)^{n-1-j}$ and cannot vanish on $[q s_j, s_{j+1})$.
+
+Next, examine any common root $s_j = q s_{j-1}$ ($2 \le j \le n - 1$), where $g(s_j) = 0$. Differentiating $g$ at $x = s_j$ gives $g'(s_j) = h'(s_j) + q^{-2} h'(s_{j-1})$. Since $s_{j-1}$ and $s_j$ are consecutive simple roots of $h$, $h'(s_{j-1})$ and $h'(s_j)$ have opposite signs, and
+\begin{align*}
+\left|\frac{h'(s_{j-1})}{h'(s_j)}\right|
+&= \left(\prod_{m=1}^{j-2} \frac{s_{j-1} - s_m}{q s_{j-1} - s_m}\right)
+   \cdot \frac{s_j - s_{j-1}}{q s_{j-1} - s_{j-1}}
+   \cdot \left(\prod_{m=j+1}^{n-1} \frac{s_m - s_{j-1}}{s_m - q s_{j-1}}\right) \\
+&\le q^{-(j-2)} \cdot 1 \cdot \prod_{m=j+1}^{n-1} \frac{1 - q^{-(m-j+1)}}{1 - q^{-(m-j)}}
+= q^{-(j-2)} \cdot \frac{1 - q^{-(n-j)}}{1 - q^{-1}}
+< \frac{q}{q - 1}.
+\end{align*}
+Since $q \ge \phi \iff q^2 - q - 1 \ge 0 \iff q/(q - 1) \le q^2$, it follows that $|q^{-2} h'(s_{j-1}) / h'(s_j)| < 1$. Hence $g'(s_j)$ is nonzero and has the exact same sign $(-1)^{n-1-j}$ as $h'(s_j)$.
+
+We now locate one root of $g$ in each of the $n - 1$ pairwise disjoint half-open intervals $I_j := [s_j, (1 + q^{-1}) s_j)$ ($1 \le j \le n - 1$, disjoint because $(1 + q^{-1}) s_j \le q s_j \le s_{j+1}$):
+\begin{itemize}[leftmargin=2em, itemsep=1pt]
+\item If $j \ge 2$ and $s_j = q s_{j-1}$, then $s_j \in I_j$ is a simple root of $g$.
+\item If $j = 1$ or $s_{j-1} < q^{-1} s_j$, then $g(s_j) = q^{-1} h(q^{-1} s_j)$ has sign $(-1)^{n-j}$. Approaching the right endpoint $x_j := (1 + q^{-1}) s_j$ from the left, either $x_j < q s_j$ (so $g(x_j)$ has sign $(-1)^{n-1-j}$ by~\eqref{eq:dqsym-tele}), or $q = \phi$ and $x_j = q s_j = s_{j+1}$ (in which case $g(s_{j+1}) = 0$ and $\sgn(g'(s_{j+1})) = (-1)^{n-j-2} = (-1)^{n-j}$, so $g(s_{j+1} - \varepsilon)$ has sign $(-1)^{n-1-j}$ for sufficiently small $\varepsilon > 0$). By the Intermediate Value Theorem, $g$ has a root $t_j \in (s_j, x_j) \subset I_j$.
+\end{itemize}
+Since $\deg(g) = n - 1$ and the $I_j$ are pairwise disjoint, $g$ has exactly one simple root $t_j \in I_j$ for each $1 \le j \le n - 1$. Therefore, for every $1 \le j \le n - 2$,
+\[
+\frac{t_{j+1}}{t_j} > \frac{s_{j+1}}{(1 + q^{-1}) s_j} \ge \frac{q s_j}{(1 + q^{-1}) s_j} = \frac{q^2}{q + 1}.
+\]
+When $q = \phi$, $q^2/(q + 1) = 1$, so all roots are strictly simple. When $q > \phi$, $q^2/(q + 1) > 1$, proving~\eqref{eq:fq102-bound}.
+
+To prove sharpness in~(ii) and~(iii), take $f_n(x) = \prod_{j=0}^{n-1}(x - q^j) \in \Hqp(n)$. By Lemma~\ref{lem:fn-spectrum}, for $q \ge \phi$ we have $r_*(n, q) = \frac{q + 1}{q + q^{-(n-1)}} < \frac{q + 1}{q} \le q$, so the two smallest roots of $\Dqsym f_n$ are $t_1 = r_*(n, q)$ and $t_2 = q$. Their ratio is
+\[
+\sep(\Dqsym f_n) = \frac{q}{r_*(n, q)} = \frac{q^n + 1}{q^{n-2}(q + 1)} = \frac{q^2}{q + 1}(1 + q^{-n}) \searrow \frac{q^2}{q + 1} \qquad (n \to \infty).
+\]
+At $q = \phi$, this equals $1 + \phi^{-n} \searrow 1$.
+
+\medskip
+\noindent\textbf{Step 2: Exact double-root construction for $1 < q < \phi$ (proof of~(i)).}
+Fix $1 < q < \phi$, so $q + 1 - q^2 > 0$. Since $q(q + 1 - q^2) = 1 - (q - 1)^2(q + 1) < 1$ while $q^m(q + 1 - q^2) \to \infty$ as $m \to \infty$, there exists a unique integer $n_0 = n_0(q) \ge 4$ such that
+\begin{equation}\label{eq:n0-def}
+q^{n_0 - 3}(q + 1 - q^2) \le 1 < q^{n_0 - 2}(q + 1 - q^2).
+\end{equation}
+Set $N := q^{n_0 - 2} \ge q^2$. If equality holds on the left of~\eqref{eq:n0-def}, then $q^{n_0 - 3}(q + 1) = q^{n_0 - 1} + 1$, so Lemma~\ref{lem:fn-spectrum} gives $r_*(n_0 - 1, q) = q^{n_0 - 2}(q + 1)/(q^{n_0 - 1} + 1) = q$, meaning $\Dqsym f_{n_0 - 1}$ already has an exact double root at $x = q$.
+
+Otherwise $q^{n_0 - 3}(q + 1 - q^2) < 1 < q^{n_0 - 2}(q + 1 - q^2)$, i.e., $N(q + 1 - q^2) \in (1, q)$. Consider the one-parameter perturbation
+\[
+f_{n_0, t}(x) := (x - t q^{n_0 - 1}) \prod_{j=0}^{n_0 - 2}(x - q^j) = (x - t q N) \prod_{j=0}^{n_0 - 2}(x - q^j),
+\]
+which lies in $\Hqp(n_0)$ whenever $t \ge 1$. Factoring out the $n_0 - 3$ common roots $\prod_{j=1}^{n_0 - 3}(x - q^j)$ of $f_{n_0, t}(qx)$ and $f_{n_0, t}(q^{-1} x)$, we obtain
+\[
+f_{n_0, t}(qx) - f_{n_0, t}(q^{-1} x) = \prod_{j=1}^{n_0 - 3}(x - q^j) \cdot G_t(x),
+\]
+where
+\[
+G_t(x) := q^{n_0}(x - q^{-1})(x - 1)(x - t N) - q^{-n_0}(x - N)(x - q N)(x - t q^2 N).
+\]
+Notice that $x = q$ is already a root of $\prod_{j=1}^{n_0 - 3}(x - q^j)$ because $n_0 \ge 4$. Hence $\Dqsym f_{n_0, t}$ has a double root at $x = q$ if and only if $G_t(q) = 0$. Setting $x = q$ in $G_t(q) = 0$ and dividing by $q^{n_0} = q^2 N$ yields
+\[
+(q - q^{-1})(q - 1)(q - t N) - q^{-4} N^{-2}(q - N)(q - q N)(q - t q^2 N) = 0.
+\]
+With $A := (q^2 - 1)(q - 1)/q$ and $B := (N - q)(N - 1)/(q^3 N^2)$, this linear equation in $t$ reads $t N(q^2 B - A) = q(B - A)$, giving $t_* = \mathrm{Num}_t / \mathrm{Den}_t$ where (after clearing $q^3 N^2$)
+\begin{align*}
+\mathrm{Num}_t &:= q\big((N - q)(N - 1) - q^2 N^2(q^2 - 1)(q - 1)\big), \\
+\mathrm{Den}_t &:= N\big(q^2(N - q)(N - 1) - q^2 N^2(q^2 - 1)(q - 1)\big).
+\end{align*}
+Direct polynomial expansion yields the two exact factorizations
+\begin{align*}
+\mathrm{Num}_t - \mathrm{Den}_t &= -q (N - q)(N q^2 - 1)\big(N(q + 1 - q^2) - 1\big), \\
+\mathrm{Den}_t &= -q^2 N (N q - 1)\big(q - N(q + 1 - q^2)\big).
+\end{align*}
+Since $N \ge q^2 > q > 1$ and $1 < N(q + 1 - q^2) < q$, both $\mathrm{Num}_t - \mathrm{Den}_t$ and $\mathrm{Den}_t$ are strictly negative, so
+\begin{equation}\label{eq:tstar}
+t_* - 1 = \frac{(N - q)(N q^2 - 1)\big(N(q + 1 - q^2) - 1\big)}{N q (N q - 1)\big(q - N(q + 1 - q^2)\big)} > 0.
+\end{equation}
+Thus $t_* > 1$, so $f_{n_0, t_*} \in \Hqp(n_0)$ and $\Dqsym f_{n_0, t_*}$ has an exact double root at $x = q$.
+
+\medskip
+\noindent\textbf{Step 3: Supergolden threshold for Fisk Question~102 (proof of~(iv)).}
+For $q > 1$, we have
+\[
+\frac{q^2}{q + 1} \ge q^{1/2} \iff q^3 \ge (q + 1)^2 \iff q^3 - q^2 - 2q - 1 \ge 0.
+\]
+The cubic $P(q) := q^3 - q^2 - 2q - 1$ satisfies $P(1) = -3 < 0$, $P(2) = -1 < 0$, $P(3) = 11 > 0$, and $P'(q) = 3q^2 - 2q - 2$ has its larger root at $(1 + \sqrt{7})/3 \approx 1.215$, with $P(q) < 0$ on $[1, 2]$. Hence $P$ has a unique real root $q_* \in (2, 3)$, and substituting $q = \psi^2$ into $P(q) = 0$ gives $(\psi^3 - \psi^2 - 1)(\psi^3 + \psi^2 - 1) = 0$ with $\psi > 1$, so $q_* = \psi^2$ is the square of the supergolden ratio $\psi$.
+
+If $q \ge q_* > \phi$, then~\eqref{eq:fq102-bound} gives $\sep(\Dqsym f) > q^2/(q + 1) \ge q^{1/2}$ for every $f \in \Hqp$, so $\Dqsym(\Hqp) \subseteq \mathcal{H}_{q^{1/2}}^+$. Conversely, if $1 < q < q_*$, then either $1 < q \le \phi$ (where $\inf \sep = 1 < q^{1/2}$ by~(i) and~(ii)), or $\phi < q < q_*$ (where $\sep(\Dqsym f_n) = \frac{q^2}{q+1}(1 + q^{-n}) \to \frac{q^2}{q+1} < q^{1/2}$ by~(iii)), so $\Dqsym f_n \notin \mathcal{H}_{q^{1/2}}^+$ for all sufficiently large $n$.
+\end{proof}
+
+\begin{remark}[Explicit Rational Certificates for Theorem~\ref{thm:fq102}]\label{rem:fq102-certs}
+Concrete finite-degree counterexamples to Fisk Question~102 from Lemma~\ref{lem:fn-spectrum} include:
+\begin{itemize}[leftmargin=2em, itemsep=1pt]
+\item $q = 3/2, n = 3$: $r_*(3, 3/2) = 9/7$, $\sep = 7/6$, $(7/6)^2 = 49/36 < 3/2 = 54/36$;
+\item $q = 2, n = 5$: $r_*(5, 2) = 16/11$, $\sep = 11/8$, $(11/8)^2 = 121/64 < 2 = 128/64$;
+\item $q = 2, n = 6$: $r_*(6, 2) = 96/65$, $\sep = 65/48$, $(65/48)^2 = 4225/2304 < 2 = 4608/2304$.
+\end{itemize}
+Concrete double-root certificates from~\eqref{eq:tstar} include:
+\begin{itemize}[leftmargin=2em, itemsep=1pt]
+\item $q = 5/4, n_0 = 4, t_* = 8404/7625 > 1$, whose cleared-denominator polynomial
+\begin{align*}
+P(x) &= (x - 1)(4x - 5)(16x - 25)(976x - 2101) \\
+     &= 62464 x^4 - 372608 x^3 + 810324 x^2 - 762805 x + 262625
+\end{align*}
+satisfies $(D_{5/4}^{\mathrm{sym}} P)(5/4) = (D_{5/4}^{\mathrm{sym}} P)'(5/4) = 0$ identically;
+\item $q = 3/2, n_0 = 6, t_* = 94232/51273 > 1$, with $(D_{3/2}^{\mathrm{sym}} f_{6,t_*})(3/2) = (D_{3/2}^{\mathrm{sym}} f_{6,t_*})'(3/2) = 0$.
+\end{itemize}
+Exact rational bracketing gives
+\[
+\frac{16180339887}{10^{10}} < \phi < \frac{16180339888}{10^{10}},
+\qquad
+\frac{21478990357}{10^{10}} < q_* < \frac{21478990358}{10^{10}}.
+\]
+Note also that if $f \in \Hq$ vanishes at $x = 0$ with multiplicity $m \ge 1$, factoring out $x^{m-1}$ replaces the weight $q^{-1}$ in~\eqref{eq:dqsym-id} by $q^{-m} \le q^{-1}$, which strengthens the telescoping bound~\eqref{eq:dqsym-tele} on the positive roots.
+\end{remark}
+
+\section{Resolution of Fisk Question 103: Complex Perturbation Interlacing}\label{sec:fq103}
+
+In~\cite[Question~103]{Fisk2008}, Fisk asked: if $f \succeq \alpha^2 f$ for an affine map $\alpha$ and $z_1, \dots, z_n$ are the roots of $f + i \alpha f$, does the real polynomial $g(x) = \prod_{k=1}^n (x - \RePart z_k)$ satisfy $f \succeq g \succeq \alpha f$? We prove that the answer is \emph{yes} for every orientation-preserving affine map $\alpha$, with strict interlacing whenever $f$ does not vanish at the fixed point of $\alpha$, and we prove that the hypothesis $f \succeq \alpha^2 f$ cannot be weakened to $f \succeq \alpha f$.
+
+\begin{theorem}[Resolution of Fisk Question 103]\label{thm:fq103}
+Let $\alpha(x) = qx + b$ with $q > 0$ and $(q,b) \neq (1,0)$, and let $f \in \mathbb{R}[x]$ be a polynomial of degree $n \ge 1$ satisfying $f \succeq \alpha^2 f$. Let $z_1, \dots, z_n \in \mathbb{C}$ be the roots of $f + i \alpha f$, and define $g(x) := \prod_{k=1}^n (x - \RePart z_k)$.
+\begin{enumerate}[label=(\roman*), leftmargin=2em, itemsep=2pt]
+\item All roots of $f + i \alpha f$ other than any root at the fixed point of $\alpha$ lie strictly in the open lower half-plane $\mathbb{C}_- = \{z \in \mathbb{C} : \ImPart z < 0\}$, and $f \succeq g \succeq \alpha f$.
+\item If $q = 1$, or if $q \neq 1$ and $f(x_*) \neq 0$ (where $x_* = -b/(q-1)$ is the fixed point of $\alpha$), then the interlacing is strict: $f \succ g \succ \alpha f$.
+\item \textbf{Sharpness.} Weakening $f \succeq \alpha^2 f$ to $f \succeq \alpha f$ fails already for $n = 2$ and $\alpha(x) = x + 1$: for $f(x) = x^2 - d^2$, $f \succeq \alpha f$ holds for all $d \ge 1/2$, yet $f \succeq g \succeq \alpha f$ fails for every $d \in (1/2, 3/4)$.
+\end{enumerate}
+\end{theorem}
+
+\subsection{Subtended-Angle Barriers}
+
+The heart of Theorem~\ref{thm:fq103} is that no root of $f + i \alpha f$ in $\mathbb{C}_-$ can cross the vertical boundary rays $\RePart z = \alpha^{-1}(r_k)$ or $\RePart z = r_k$. For any $a < b$ and $z = u - i y \in \mathbb{C}_-$ ($y > 0$), note that $\ImPart((z - a)(\bar{z} - b)) = y(b - a) > 0$, so the argument
+\[
+\theta_{[a,b]}(z) := \arg\left(\frac{z - a}{z - b}\right) \in (0, \pi)
+\]
+is the positive angle subtended by the interval $[a, b]$ from $z$, expressed as the Poisson integral
+\begin{equation}\label{eq:poisson}
+\theta_{[a,b]}(u - i y) = \int_a^b K_y(t - u)\,dt, \qquad K_y(s) := \frac{y}{s^2 + y^2}.
+\end{equation}
+
+\begin{lemma}[Additive Angle Barrier]\label{lem:add-barrier}
+Let $x_1 < \dots < x_n$ satisfy $x_{j+1} - x_j \ge 2$ for all $1 \le j \le n - 1$. Then for every $k \in \{1, \dots, n\}$, every $u \in \{x_k - 1, x_k\}$, and every $y > 0$,
+\[
+0 < \sum_{j=1}^n \theta_{[x_j - 1, x_j]}(u - i y) < \frac{\pi}{2}.
+\]
+\end{lemma}
+
+\begin{proof}
+Write $\theta_j := \theta_{[x_j - 1, x_j]}(u - i y) > 0$. By translation and reflection $x \mapsto 2 x_k - 1 - x$ (which swaps $u = x_k - 1$ and $u = x_k$ while preserving the spacing $x_{j+1} - x_j \ge 2$), it suffices to treat $u = x_k$. Then $\theta_k = \arctan(1/y) = \frac{\pi}{2} - \arctan y$.
+
+For $j < k$, write $j = k - m$ ($m \ge 1$); then $x_{k-m} \le x_k - 2m$. For $j > k$, write $j = k + m$ ($m \ge 1$); then $x_{k+m} - 1 \ge x_k + 2m - 1$. Because $s \mapsto K_y(s)$ is even and strictly decreasing in $|s| \ge 0$, shifting any unit interval $[x_j - 1, x_j]$ toward $x_k$ increases its integral~\eqref{eq:poisson}. Hence
+\begin{align*}
+\sum_{j < k} \theta_j &\le \sum_{m=1}^{k-1} \int_{2m}^{2m+1} \frac{y\,ds}{s^2 + y^2}
+  = \sum_{m=1}^{k-1} \left(\arctan\frac{y}{2m} - \arctan\frac{y}{2m+1}\right), \\
+\sum_{j > k} \theta_j &\le \sum_{m=1}^{n-k} \int_{2m-1}^{2m} \frac{y\,ds}{s^2 + y^2}
+  = \sum_{m=1}^{n-k} \left(\arctan\frac{y}{2m-1} - \arctan\frac{y}{2m}\right).
+\end{align*}
+Since every summand is strictly positive, summing both finite series is strictly less than the infinite telescoping sum
+\[
+\sum_{m=1}^\infty \left(\arctan\frac{y}{2m-1} - \arctan\frac{y}{2m+1}\right) = \arctan y = \frac{\pi}{2} - \theta_k.
+\]
+Thus $\sum_{j=1}^n \theta_j < \frac{\pi}{2}$.
+\end{proof}
+
+\begin{lemma}[Multiplicative Angle Barrier]\label{lem:mult-barrier}
+Let $q > 1$ and let $0 < r_1 < \dots < r_n$ satisfy $r_{j+1}/r_j \ge q^2$ for all $1 \le j \le n - 1$. Then for every $k \in \{1, \dots, n\}$, every $u \in \{r_k/q, r_k\}$, and every $y > 0$,
+\[
+0 < \sum_{j=1}^n \theta_{[r_j/q, r_j]}(u - i y) < \frac{\pi}{2}.
+\]
+\end{lemma}
+
+\begin{proof}
+By scaling $r_j, u, y$ by $1/r_k$, we may assume $r_k = 1$, so $u \in \{1/q, 1\}$, $r_{k-m} \le q^{-2m}$ for $m \ge 1$, and $r_{k+m} \ge q^{2m}$ for $m \ge 1$. Write $\theta_j := \theta_{[r_j/q, r_j]}(u - i y) > 0$, and note that $\theta_k = \arctan((1 - q^{-1})/y) = \frac{\pi}{2} - \arctan(q y / (q - 1))$.
+
+Define $\Phi_{\mathrm{L}}(r) := \int_{r/q}^r K_y(u - t)\,dt$ for $r \in (0, u)$, and $\Phi_{\mathrm{R}}(r) := \int_{r/q}^r K_y(t - u)\,dt$ for $r \in (q u, \infty)$. Differentiating under the integral sign gives:
+\begin{align}
+\Phi_{\mathrm{L}}'(r) &= \frac{y}{(u - r)^2 + y^2} - \frac{y/q}{(u - r/q)^2 + y^2} > 0 && (0 < r < u), \label{eq:phiL-deriv} \\
+\Phi_{\mathrm{R}}'(r) &= y\left(\frac{1}{(r - u)^2 + y^2} - \frac{q}{(r - q u)^2 + q^2 y^2}\right) \nonumber \\
+  &= \frac{y(q - 1)\big(q(u^2 + y^2) - r^2\big)}{\big((r - u)^2 + y^2\big)\big((r - q u)^2 + q^2 y^2\big)} && (r > q u). \label{eq:phiR-deriv}
+\end{align}
+In~\eqref{eq:phiL-deriv}, positivity holds because $q > 1$ and $0 < u - r < u - r/q$. In~\eqref{eq:phiR-deriv}, $\Phi_{\mathrm{R}}$ is strictly unimodal on $(q u, \infty)$ with its unique maximum at $R_*(y) := \sqrt{q(u^2 + y^2)}$. Set $y_0 := \sqrt{q^3 - u^2} > 0$ (as $q > 1 \ge u$) and split into two cases.
+
+\medskip
+\noindent\textbf{Case A: $0 < y \le y_0$.}
+Here $R_*(y) = \sqrt{q(u^2 + y^2)} \le q^2$, so $\Phi_{\mathrm{R}}'(r) \le 0$ for all $r \ge q^2$. By~\eqref{eq:phiL-deriv} and~\eqref{eq:phiR-deriv}, pushing $r_{k-m}$ up to $q^{-2m}$ and $r_{k+m}$ down to $q^{2m}$ yields $\theta_{k-m} \le \Phi_{\mathrm{L}}(q^{-2m})$ and $\theta_{k+m} \le \Phi_{\mathrm{R}}(q^{2m})$.
+
+\begin{itemize}[leftmargin=2em, itemsep=2pt]
+\item If $u = 1/q$: for every $m \ge 1$, we have the exact rational identities
+\[
+\frac{y}{q^{-1} - q^{-2m}} = q y + \frac{q y}{q^{2m-1} - 1}, \qquad
+\frac{y}{q^{-1} - q^{-2m-1}} = q y + \frac{q y}{q^{2m} - 1}.
+\]
+Because $\arctan$ is strictly concave on $(0, \infty)$ and $q y > 0$, removing the additive shift $+ q y$ strictly increases the difference:
+\begin{align*}
+\Phi_{\mathrm{L}}(q^{-2m})
+&= \arctan\!\left(q y + \frac{q y}{q^{2m-1} - 1}\right) - \arctan\!\left(q y + \frac{q y}{q^{2m} - 1}\right) \\
+&< \arctan\frac{q y}{q^{2m-1} - 1} - \arctan\frac{q y}{q^{2m} - 1}.
+\end{align*}
+Meanwhile, $\Phi_{\mathrm{R}}(q^{2m}) = \arctan\frac{y}{q^{2m-1} - q^{-1}} - \arctan\frac{y}{q^{2m} - q^{-1}} = \arctan\frac{q y}{q^{2m} - 1} - \arctan\frac{q y}{q^{2m+1} - 1}$ identically. Summing both finite series over $m \ge 1$ is strictly less than the infinite telescoping sum
+\[
+\sum_{m=1}^\infty \left(\arctan\frac{q y}{q^{2m-1} - 1} - \arctan\frac{q y}{q^{2m+1} - 1}\right)
+= \arctan\frac{q y}{q - 1} = \frac{\pi}{2} - \theta_k.
+\]
+\item If $u = 1$: similarly, $\frac{y}{1 - q^{-2m}} = y + \frac{y}{q^{2m} - 1}$ and $\frac{y}{1 - q^{-2m-1}} = y + \frac{y}{q^{2m+1} - 1}$, so strict concavity of $\arctan$ gives $\Phi_{\mathrm{L}}(q^{-2m}) < \arctan\frac{y}{q^{2m} - 1} - \arctan\frac{y}{q^{2m+1} - 1}$, while $\Phi_{\mathrm{R}}(q^{2m}) = \arctan\frac{y}{q^{2m-1} - 1} - \arctan\frac{y}{q^{2m} - 1}$. Summing both series is strictly less than
+\[
+\sum_{m=1}^\infty \left(\arctan\frac{y}{q^{2m-1} - 1} - \arctan\frac{y}{q^{2m+1} - 1}\right)
+= \arctan\frac{y}{q - 1} < \arctan\frac{q y}{q - 1} = \frac{\pi}{2} - \theta_k.
+\]
+\end{itemize}
+
+\medskip
+\noindent\textbf{Case B: $y > y_0 = \sqrt{q^3 - u^2}$.}
+Here $R_*(y) > q^2$. We bound the left and right tails by pairing intervals with disjoint gaps.
+
+\emph{Left tail ($j < k$).} For every $j < k$, $q r_j \le r_{j+1}/q \le 1/q \le u$, so~\eqref{eq:phiL-deriv} yields $\theta_j = \Phi_{\mathrm{L}}(r_j) < \Phi_{\mathrm{L}}(q r_j) = \int_{r_j}^{q r_j} K_y(u - t)\,dt$. Since all intervals $[r_j/q, r_j]$ and $[r_j, q r_j]$ ($1 \le j \le k - 1$) are pairwise disjoint subsets of $[0, 1/q]$,
+\begin{equation}\label{eq:left-pair}
+2 \sum_{j < k} \theta_j \le \int_0^{1/q} K_y(t - u)\,dt.
+\end{equation}
+
+\emph{Right tail ($j > k$).} Partition $\{j : k < j \le n\}$ into $S_- := \{j > k : r_j \le R_*(y)\}$ and $S_+ := \{j > k : r_j > R_*(y)\}$.
+If both $S_-$ and $S_+$ are nonempty, let $j_1 := \max S_-$ and $j_2 := \min S_+ = j_1 + 1$. Since $r_{j_2} \ge q^2 r_{j_1}$, we cannot have both $q r_{j_1} > R_*(y)$ and $r_{j_2}/q < R_*(y)$ (which would give $r_{j_2} < q^2 r_{j_1}$). Hence at least one of the following holds:
+\begin{itemize}[leftmargin=2em, itemsep=1pt]
+\item If $q r_{j_1} \le R_*(y)$, set $j_* := j_2$. For every $j \in S_-$ (including $j_1$), $q r_j \le R_*(y)$, so $\theta_j = \Phi_{\mathrm{R}}(r_j) < \Phi_{\mathrm{R}}(q r_j) = \int_{r_j}^{q r_j} K_y(t - u)\,dt$; all these right gaps lie in $[q, r_{j_2}/q]$. For every $j > j_2$, $r_j/q \ge q r_{j_2} > R_*(y)$, so $\theta_j = \Phi_{\mathrm{R}}(r_j) < \Phi_{\mathrm{R}}(r_j/q) = \int_{r_j/q^2}^{r_j/q} K_y(t - u)\,dt$; all these left gaps lie in $[r_{j_2}, \infty)$.
+\item If $r_{j_2}/q \ge R_*(y)$, set $j_* := j_1$. For every $j < j_1$, $q r_j \le r_{j_1}/q < R_*(y)$, so $\theta_j < \Phi_{\mathrm{R}}(q r_j)$ with right gaps in $[q, r_{j_1}/q]$. For every $j \in S_+$ (including $j_2$), $r_j/q \ge R_*(y)$, so $\theta_j < \Phi_{\mathrm{R}}(r_j/q)$ with left gaps in $[r_{j_1}, \infty) \subset [q, \infty)$.
+\end{itemize}
+If $S_+$ is empty, set $j_* := \max S_-$ (when $S_- \neq \emptyset$) and pair all $j < j_*$ with their right gaps in $[q, r_{j_*}/q]$. If $S_-$ is empty, set $j_* := \min S_+$ (when $S_+ \neq \emptyset$) and pair all $j > j_*$ with their left gaps in $[r_{j_*}, \infty) \subset [q, \infty)$ (note that if $r_{k+1}/q \ge R_*(y) > q^2$, even $j = k + 1$ has its left gap in $(q, \infty)$). In every case, at most one index $j_*$ is omitted, $\theta_{j_*} \le \Phi_{\mathrm{R}}(R_*(y))$, and all remaining intervals $[r_j/q, r_j]$ together with their paired gaps are pairwise disjoint subsets of $[q, \infty)$. Therefore,
+\begin{equation}\label{eq:right-pair}
+2 \sum_{j > k} \theta_j \le \Phi_{\mathrm{R}}(R_*(y)) + \int_q^\infty K_y(t - u)\,dt.
+\end{equation}
+
+\emph{Combining~\eqref{eq:left-pair} and~\eqref{eq:right-pair}.} Adding~\eqref{eq:left-pair},~\eqref{eq:right-pair}, and $2 \theta_k$, and substituting the full-line identity
+\[
+\int_0^{1/q} K_y(t - u)\,dt + \int_q^\infty K_y(t - u)\,dt = \pi - \theta_k - \int_{-\infty}^0 K_y(t - u)\,dt - \int_1^q K_y(t - u)\,dt,
+\]
+we obtain
+\begin{equation}\label{eq:caseB-diff}
+2 \sum_{j=1}^n \theta_j \le \pi + \left(\theta_k - \int_1^q K_y(t - u)\,dt\right) + \left(\Phi_{\mathrm{R}}(R_*(y)) - \int_{-\infty}^0 K_y(t - u)\,dt\right).
+\end{equation}
+We show that both parenthesized terms in~\eqref{eq:caseB-diff} are strictly negative:
+\begin{enumerate}[label=(\alph*), leftmargin=2em, itemsep=1pt]
+\item Since $R_* := R_*(y) = \sqrt{q(u^2 + y^2)} > q^2 \ge q u$, both $R_*/q - u$ and $R_* - u$ are positive, and substituting $R_*^2/q = u^2 + y^2$ gives
+\[
+\tan \Phi_{\mathrm{R}}(R_*)
+= \frac{y R_*(1 - q^{-1})}{(R_*/q - u)(R_* - u) + y^2}
+= \frac{y (\sqrt{q} - q^{-1/2})}{2\sqrt{u^2 + y^2} - u(\sqrt{q} + q^{-1/2})}.
+\]
+Because $y^2 > q^3 - u^2 > (q - 1) u^2$ (as $q^3 - q u^2 \ge q^3 - q > 0$), we have $\sqrt{u^2 + y^2} > \sqrt{q} u$, so the denominator strictly exceeds $u(\sqrt{q} - q^{-1/2}) > 0$. Thus $\tan \Phi_{\mathrm{R}}(R_*) < y/u$, whence $\Phi_{\mathrm{R}}(R_*) < \arctan(y/u) = \int_{-\infty}^0 K_y(t - u)\,dt$.
+\item If $u = 1$, then $\theta_k = \arctan((1 - q^{-1})/y) < \arctan((q - 1)/y) = \int_1^q K_y(t - 1)\,dt$ directly since $1 - q^{-1} < q - 1$. If $u = 1/q$, set $a := (1 - q^{-1})/y$; since $y^2 > q^3 - q^{-2} > 1 - q^{-2} > (1 - q^{-1})^2$, we have $0 < a < 1$, and $2\arctan a < \arctan((q - q^{-1})/y)$ is equivalent to
+\[
+\frac{2(1 - q^{-1})}{1 - (1 - q^{-1})^2/y^2} < q - q^{-1} = (q + 1)(1 - q^{-1})
+\iff y^2 > \frac{(q + 1)(1 - q^{-1})^2}{q - 1} = 1 - q^{-2},
+\]
+which holds strictly. Thus $\theta_k < \arctan((q - q^{-1})/y) - \arctan((1 - q^{-1})/y) = \int_1^q K_y(t - 1/q)\,dt$.
+\end{enumerate}
+Inserting (a) and (b) into~\eqref{eq:caseB-diff} gives $2 \sum_{j=1}^n \theta_j < \pi$, completing the proof.
+\end{proof}
+
+\subsection{Proof of Theorem~\ref{thm:fq103}}
+
+\begin{proof}[Proof of Theorem~\ref{thm:fq103}]
+Note first that $\alpha^2(x) = q^2 x + b(q + 1)$, so by Lemma~\ref{lem:affine-char}, $f \succeq \alpha^2 f$ automatically implies $f \succeq \alpha f$. Since $q > 0$, $\lc(\alpha f) = q^n \lc(f)$ has the same sign as $\lc(f)$. We treat the three regimes of Lemma~\ref{lem:affine-char}.
+
+\medskip
+\noindent\textbf{Case 1: $q = 1$, $b > 0$.}
+By affine conjugation $x \mapsto b x$, we may assume $\alpha(x) = x + 1$ and $f(x) = \prod_{j=1}^n (x - x_j)$ with $x_{j+1} - x_j \ge 2$. Since $f \succ \alpha f$ (all roots are simple and disjoint), the Hermite-Biehler theorem~\cite{Fisk2008} implies that all $n$ roots of $f(z) + i f(z + 1)$ lie strictly in the open lower half-plane $\mathbb{C}_-$ (as confirmed at $n = 1$: $(z - x_1) + i(z + 1 - x_1) = 0 \implies z = x_1 - \frac{1}{2} - \frac{i}{2} \in \mathbb{C}_-$).
+
+For every root $z \in \mathbb{C}_-$ of $f(z) + i f(z + 1) = 0$, we have $\prod_{j=1}^n \frac{z - (x_j - 1)}{z - x_j} = \frac{f(z + 1)}{f(z)} = i$, so
+\[
+\sum_{j=1}^n \theta_{[x_j - 1, x_j]}(z) \equiv \frac{\pi}{2} \pmod{2\pi}.
+\]
+By Lemma~\ref{lem:add-barrier}, no root in $\mathbb{C}_-$ can lie on any vertical ray $\RePart z = x_k - 1$ or $\RePart z = x_k$. Now introduce the continuous gap-dilation homotopy $x_j(t) := t x_j$ for $t \ge 1$ and $f_t(x) := \prod_{j=1}^n (x - x_j(t))$. For every $t \ge 1$, $x_{j+1}(t) - x_j(t) \ge 2t \ge 2$, so the roots $z_1(t), \dots, z_n(t)$ of $f_t + i \alpha f_t$ remain in $\mathbb{C}_-$ and never cross the $2n$ moving vertical rays $\RePart z = x_k(t) - 1$ or $\RePart z = x_k(t)$.
+
+For $t$ sufficiently large, apply Rouch\'e's theorem on the disk $|z - (x_k(t) - \frac{1}{2} - \frac{i}{2})| = \frac{1}{4}$ inside the open strip $\{x_k(t) - 1 < \RePart z < x_k(t), \, \ImPart z < 0\}$: as $t \to \infty$, for every $j \neq k$ we have $(z - x_j(t) + 1)/(z - x_j(t)) = 1 + O(1/t)$, so the equation $(z - x_k(t)) + i(z - x_k(t) + 1) \prod_{j \neq k} \frac{z - x_j(t) + 1}{z - x_j(t)} = 0$ has a unique root $z_k(t) = x_k(t) - \frac{1}{2} - \frac{i}{2} + O(1/t)$ inside the $k$-th strip. By continuity of the roots as $t$ decreases from $\infty$ to $1$, each open strip $(x_k - 1, x_k) \times (-\infty, 0)$ contains exactly one root $z_k$ at $t = 1$. Hence $x_k - 1 < \RePart z_k < x_k$ for all $1 \le k \le n$, i.e., $f \succ g \succ \alpha f$.
+
+\medskip
+\noindent\textbf{Case 2: $q > 1$.}
+Translating the fixed point $x_* = -b/(q-1)$ to $0$, we may assume $\alpha(x) = q x$. By Lemma~\ref{lem:affine-char}(ii), $f(x) = c x^m \tilde{f}(x)$ where $m \ge 0$ is the multiplicity of $0$ as a root of $f$, and $\tilde{f}(x) = \prod_{j=1}^p (x - r_j)$ ($p = n - m$) has strictly positive roots $0 < r_1 < \dots < r_p$ satisfying $r_{j+1}/r_j \ge q^2$. Then
+\[
+f(z) + i (\alpha f)(z) = c z^m \big(\tilde{f}(z) + i q^m \tilde{f}(q z)\big).
+\]
+The $m$ roots at $z = 0$ contribute $m$ real parts equal to $0$ (matching the $m$ common roots of $f$ and $\alpha f$ at $0$). If $p = 0$, we are done. Otherwise, since $\tilde{f} \succ \alpha \tilde{f}$ and $q^m > 0$, the Hermite-Biehler theorem places all $p$ roots of $\tilde{f}(z) + i q^m \tilde{f}(q z)$ strictly in $\mathbb{C}_-$. Every such root satisfies
+\[
+\prod_{j=1}^p \frac{z - r_j/q}{z - r_j} = \frac{\tilde{f}(q z)}{q^p \tilde{f}(z)} = \frac{i}{q^n} \in i \mathbb{R}_{>0},
+\]
+and hence $\sum_{j=1}^p \theta_{[r_j/q, r_j]}(z) \equiv \frac{\pi}{2} \pmod{2\pi}$. By Lemma~\ref{lem:mult-barrier}, no root in $\mathbb{C}_-$ lies on any vertical ray $\RePart z = r_k/q$ or $\RePart z = r_k$.
+
+Deform the positive roots continuously via $r_j(t) := r_1 (r_j / r_1)^t$ for $t \ge 1$, preserving $r_{j+1}(t)/r_j(t) \ge q^{2t} \ge q^2$. As $t \to \infty$, on a small disk around $z_k^{\mathrm{asymp}}(t)$ defined below, we have $(z - r_j(t))/(z - r_j(t)/q) \to 1$ for $j < k$ and $\to q$ for $j > k$, so the root equation approaches
+\[
+\frac{z - r_k(t)/q}{z - r_k(t)} = i c_k, \qquad c_k := q^{p - k - n} = q^{-m - k} > 0,
+\]
+whose unique solution is
+\[
+z_k^{\mathrm{asymp}}(t) = \frac{(q^{-1} + c_k^2) - i c_k(1 - q^{-1})}{1 + c_k^2} r_k(t).
+\]
+Since $c_k > 0$ and $q > 1$, we have $\RePart z_k^{\mathrm{asymp}}(t) \in (r_k(t)/q, r_k(t))$ strictly and $\ImPart z_k^{\mathrm{asymp}}(t) < 0$ strictly. By Rouch\'e's theorem and continuity back to $t = 1$, each open strip $(r_k/q, r_k) \times (-\infty, 0)$ contains exactly one root of $\tilde{f}(z) + i q^m \tilde{f}(q z)$. Thus $f \succeq g \succeq \alpha f$, and when $m = 0$ (i.e., $f(x_*) \neq 0$) we have $f \succ g \succ \alpha f$.
+
+\medskip
+\noindent\textbf{Case 3: $0 < q < 1$.}
+Let $x_* = b/(1 - q)$ and $Q := q^{-1} > 1$. By Lemma~\ref{lem:affine-char}(iii), the roots of $f$ satisfy $r_1 \le \dots \le r_n \le x_*$ with $x_* - r_j \ge Q^2(x_* - r_{j+1})$. Define $h(y) := (-1)^n f(x_* - y)$, whose roots $\tilde{r}_k := x_* - r_{n+1-k}$ satisfy $0 \le \tilde{r}_1 \le \dots \le \tilde{r}_n$ and $\tilde{r}_{k+1} \ge Q^2 \tilde{r}_k$. Setting $y = Q w$, we have $\alpha(x_* - Q w) = x_* - w$, so
+\[
+f(x_* - Q w) + i (\alpha f)(x_* - Q w) = (-1)^n \big(h(Q w) + i h(w)\big) = (-1)^n i \big(h(w) - i h(Q w)\big).
+\]
+Since $h$ has real coefficients, $h(w) - i h(Q w) = 0 \iff h(\bar{w}) + i h(Q \bar{w}) = 0$. Applying Case~2 to $h$ and $Q > 1$, each nonzero root $\bar{w}_k$ satisfies $\ImPart \bar{w}_k < 0$ and $\tilde{r}_k / Q < \RePart \bar{w}_k < \tilde{r}_k$. Mapping back via $z_k = x_* - Q w_k$, we obtain $\ImPart z_k = -Q \ImPart w_k = Q \ImPart \bar{w}_k < 0$ and
+\[
+s_{n+1-k} = \frac{r_{n+1-k} - b}{q} = x_* - Q \tilde{r}_k < \RePart z_k < x_* - \tilde{r}_k = r_{n+1-k},
+\]
+while any root at $x_*$ corresponds to $w = 0$. This proves~(i) and~(ii) completely.
+
+\medskip
+\noindent\textbf{Proof of~(iii) (Sharpness).}
+Let $\alpha(x) = x + 1$ and $f(x) = x^2 - d^2$ with $d > 1/2$, so $f$ has roots $-d, d$ and $\alpha f$ has roots $-d - 1, d - 1$; clearly $f \succeq \alpha f$ (since $2d > 1$), whereas $f \succeq \alpha^2 f$ requires $d \ge 1$. Direct expansion verifies the exact identity
+\[
+f(z) + i f(z + 1) = (1 + i)\!\left[\left(z + \frac{1 + i}{2}\right)^2 - \left(d^2 - \frac{1}{2}\right)\right].
+\]
+For $1/2 < d \le 1/\sqrt{2}$, $d^2 - 1/2 \le 0$, so both roots have $\RePart z = -1/2 < d - 1$ (since $d > 1/2$), violating $g \succeq \alpha f$ (for instance at $d = 7/10$, $d^2 - 1/2 = -1/100 < 0$ and $-1/2 < -3/10$). For $1/\sqrt{2} < d < 3/4$, both roots are $z_\pm = -\frac{1}{2} \pm \sqrt{d^2 - \frac{1}{2}} - \frac{i}{2}$, and the larger real part satisfies
+\[
+\RePart z_+ < d - 1 \iff \sqrt{d^2 - \frac{1}{2}} < d - \frac{1}{2} \iff d^2 - \frac{1}{2} < d^2 - d + \frac{1}{4} \iff d < \frac{3}{4}
+\]
+(for instance at $d = 18/25$, $d^2 - 1/2 = 23/1250 < (11/50)^2 = 121/2500$). Thus $f \succeq g \succeq \alpha f$ fails for every $d \in (1/2, 3/4)$.
+\end{proof}
+
+\section{Resolution of Fisk Question 104: \texorpdfstring{$q$}{q}-Charlier Polynomials}\label{sec:fq104}
+
+In~\cite[Question~104 and Chapter~11]{Fisk2008}, Fisk defined the $q$-Charlier polynomials $C_n(x, a; q)$ by $C_0(x, a; q) = 1$, $C_1(x, a; q) = x - a$, and the three-term recurrence
+\begin{equation}\label{eq:qcharlier-rec}
+C_{n+1}(x, a; q) = \big(x - a q^n - \qint{n}\big) C_n(x, a; q) - a \qint{n} q^{n-1} C_{n-1}(x, a; q) \qquad (n \ge 1),
+\end{equation}
+and asked whether $C_n(x, a; q) \in \Hq$ for all $q > 1$, $a > 1$, and $n \ge 1$. We prove an even stronger affine separation and $q$-interlacing theorem valid for \emph{all} $a > 0$.
+
+\begin{theorem}[Strong Resolution of Fisk Question 104]\label{thm:fq104}
+For every $q > 1$, every $a > 0$, and every $n \ge 1$, the $q$-Charlier polynomial $C_n(x, a; q)$ has $n$ simple positive roots $0 < r_1^{(n)} < r_2^{(n)} < \dots < r_n^{(n)}$ satisfying the affine root separation
+\begin{equation}\label{eq:fq104-sep}
+r_{k+1}^{(n)} > q r_k^{(n)} + 1 > q r_k^{(n)} \qquad (1 \le k \le n - 1),
+\end{equation}
+and the strict $q$-interlacing inequalities
+\begin{equation}\label{eq:fq104-interlace}
+r_k^{(n)} < r_k^{(n-1)} < \frac{r_{k+1}^{(n)} - 1}{q} \qquad (1 \le k \le n - 1, \ n \ge 2).
+\end{equation}
+In particular, $C_n(x, a; q) \in \Hqp(n)$ for all $q > 1$, $a > 0$, and $n \ge 1$, answering Fisk Question~104 affirmatively in stronger form.
+\end{theorem}
+
+\subsection{Affine Rescaling and Four Universal Shift Identities}
+
+Fix $q > 1$ and $a > 0$, and introduce the shifted variable and parameter
+\[
+u := (q - 1) x + 1, \qquad b := a(q - 1) > 0.
+\]
+Note that $x > 0 \iff u > 1$, and the affine separation $r_{k+1} > q r_k + 1$ in the $x$-variable transforms into pure multiplicative separation $u_{k+1} > q u_k$ in the $u$-variable (since $(q - 1)(q x + 1) + 1 = q((q - 1) x + 1)$). Define the closed-form polynomial
+\begin{equation}\label{eq:Hn-def}
+H_n(u; b) := \sum_{k=0}^n \qbinom{n}{k} (-b)^{n-k} q^{\binom{n-k}{2}} \prod_{j=0}^{k-1} (u - q^j) \qquad (n \ge 0),
+\end{equation}
+with empty product equal to $1$ and $H_0(u; b) = 1$.
+
+\begin{lemma}[Four Universal Shift Identities and Recurrence Equivalence]\label{lem:Hn-identities}
+For all $q > 1$, $b \in \mathbb{R}$, and $n \ge 1$, the polynomials $H_n(u; b)$ defined by~\eqref{eq:Hn-def} satisfy the four exact identities:
+\begin{align}
+H_n(u; b) &= q^{n-1}(u - 1) H_{n-1}(u/q; b) - b H_{n-1}(u; q b), \tag{Id1}\label{eq:id1} \\
+H_n(u; b) &= q^{n-1}(u - 1) H_{n-1}(u/q; b/q) - b q^{n-1} H_{n-1}(u; b), \tag{Id2}\label{eq:id2} \\
+H_n(u; q b) - H_n(u; b) &= -b (q^n - 1) H_{n-1}(u; q b), \tag{IdA}\label{eq:IdA} \\
+H_n(q u; q b) - q^n H_n(u; b) &= q^{n-1}(q^n - 1) H_{n-1}(u; b). \tag{IdB}\label{eq:IdB}
+\end{align}
+Moreover, for $b = a(q - 1)$ and all $n \ge 0$,
+\begin{equation}\label{eq:Hn-Cn}
+H_n(u; b) = (q - 1)^n C_n\!\left(\frac{u - 1}{q - 1}, a; q\right).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Write $P_k(u) := \prod_{j=0}^{k-1}(u - q^j)$ ($P_0(u) = 1$). Observe that for every $k \ge 1$,
+\begin{equation}\label{eq:Pk-shift}
+q^{k-1}(u - 1) P_{k-1}(u/q) = (u - 1) \prod_{j=0}^{k-2}(u - q^{j+1}) = P_k(u),
+\end{equation}
+and
+\begin{equation}\label{eq:Pk-dilate}
+P_k(q u) - q^k P_k(u)
+= q^k \big((u - q^{-1}) - (u - q^{k-1})\big) \prod_{j=0}^{k-2}(u - q^j)
+= q^{k-1}(q^k - 1) P_{k-1}(u),
+\end{equation}
+while $P_0(q u) - P_0(u) = 0$. Recall also the two $q$-Pascal identities for $0 \le k \le n$:
+\begin{equation}\label{eq:qpascal}
+\qbinom{n}{k} = q^{n-k}\qbinom{n-1}{k-1} + \qbinom{n-1}{k} = \qbinom{n-1}{k-1} + q^k \qbinom{n-1}{k},
+\end{equation}
+with $\qbinom{m}{r} = 0$ if $r < 0$ or $r > m$.
+
+\emph{Proof of~\eqref{eq:id1}.} Substituting the first $q$-Pascal identity from~\eqref{eq:qpascal} into~\eqref{eq:Hn-def} gives
+\[
+H_n(u; b)
+= \sum_{k=1}^n q^{n-k}\qbinom{n-1}{k-1} (-b)^{n-k} q^{\binom{n-k}{2}} P_k(u)
+ + \sum_{k=0}^{n-1} \qbinom{n-1}{k} (-b)^{n-k} q^{\binom{n-k}{2}} P_k(u).
+\]
+In the first sum, set $m = k - 1$ (so $n - k = (n - 1) - m$) and use~\eqref{eq:Pk-shift} to write $q^{n-k} P_k(u) = q^{n-1}(u - 1) P_m(u/q)$, yielding $q^{n-1}(u - 1) H_{n-1}(u/q; b)$. In the second sum, $\binom{n-k}{2} = \binom{n-1-k}{2} + (n - 1 - k)$ and $(-b)^{n-k} q^{n-1-k} = -b (-q b)^{n-1-k}$, yielding $-b H_{n-1}(u; q b)$. This proves~\eqref{eq:id1}.
+
+\emph{Proof of~\eqref{eq:id2}.} Substituting the second $q$-Pascal identity from~\eqref{eq:qpascal} into~\eqref{eq:Hn-def}: in the first sum ($m = k - 1$), we write $P_k(u) = q^{k-1}(u - 1) P_m(u/q) = q^{n-1} q^{-(n-1-m)} (u - 1) P_m(u/q)$ and absorb $q^{-(n-1-m)}$ into $(-b/q)^{n-1-m}$, giving $q^{n-1}(u - 1) H_{n-1}(u/q; b/q)$; in the second sum, $q^k q^{\binom{n-k}{2}} = q^{n-1} q^{\binom{n-1-k}{2}}$, giving $-b q^{n-1} H_{n-1}(u; b)$. This proves~\eqref{eq:id2}.
+
+\emph{Proof of~\eqref{eq:IdA}.} Comparing coefficients of $P_k(u)$ on the left-hand side of~\eqref{eq:IdA}, the $k = n$ term cancels ($1 - 1 = 0$), and for $0 \le k \le n - 1$,
+\[
+\qbinom{n}{k} (q^{n-k} - 1) (-b)^{n-k} q^{\binom{n-k}{2}}
+= -b (q^n - 1) \qbinom{n-1}{k} (-q b)^{n-1-k} q^{\binom{n-1-k}{2}},
+\]
+because $\qbinom{n}{k}(q^{n-k} - 1) = (q^n - 1)\qbinom{n-1}{k}$ and $\binom{n-k}{2} = \binom{n-1-k}{2} + (n - 1 - k)$. Summing over $k$ proves~\eqref{eq:IdA}.
+
+\emph{Proof of~\eqref{eq:IdB}.} Applying~\eqref{eq:Pk-dilate} and $\qbinom{n}{k}(q^k - 1) = (q^n - 1)\qbinom{n-1}{k-1}$ term by term gives
+\begin{align*}
+H_n(q u; q b) - q^n H_n(u; b)
+&= \sum_{k=0}^n \qbinom{n}{k} (-b)^{n-k} q^{\binom{n-k}{2}} q^{n-k} \big(P_k(q u) - q^k P_k(u)\big) \\
+&= \sum_{k=1}^n \qbinom{n}{k} (-b)^{n-k} q^{\binom{n-k}{2}} q^{n-1}(q^k - 1) P_{k-1}(u) \\
+&= q^{n-1}(q^n - 1) \sum_{k=1}^n \qbinom{n-1}{k-1} (-b)^{n-k} q^{\binom{n-k}{2}} P_{k-1}(u) \\
+&= q^{n-1}(q^n - 1) H_{n-1}(u; b).
+\end{align*}
+
+\emph{Proof of~\eqref{eq:Hn-Cn}.} Set $\widetilde{C}_n(u) := (q - 1)^n C_n((u - 1)/(q - 1), a; q)$. For $n = 0, 1$, $\widetilde{C}_0(u) = 1 = H_0(u; b)$ and $\widetilde{C}_1(u) = (u - 1) - a(q - 1) = (u - 1) - b = H_1(u; b)$. Translating~\eqref{eq:qcharlier-rec} into $u = (q - 1) x + 1$ and $b = a(q - 1)$ gives the three-term recurrence
+\begin{equation}\label{eq:Hn-3term}
+\widetilde{C}_{n+1}(u) = \big(u - b q^n - q^n\big) \widetilde{C}_n(u) - b q^{n-1}(q^n - 1) \widetilde{C}_{n-1}(u) \qquad (n \ge 1),
+\end{equation}
+because $(q - 1)(x - a q^n - \qint{n}) = (u - 1) - b q^n - (q^n - 1) = u - b q^n - q^n$ and $(q - 1)^2 a \qint{n} q^{n-1} = b (q^n - 1) q^{n-1}$. We verify that $H_n(u; b)$ satisfies~\eqref{eq:Hn-3term} for every $n \ge 1$ by combining~\eqref{eq:id2} at $n + 1$,~\eqref{eq:IdB} at $n$ evaluated at $(u/q, b/q)$ (giving $q^n H_n(u/q; b/q) = H_n(u; b) - q^{n-1}(q^n - 1) H_{n-1}(u/q; b/q)$), and~\eqref{eq:id2} at $n$ (giving $q^{n-1}(u - 1) H_{n-1}(u/q; b/q) = H_n(u; b) + b q^{n-1} H_{n-1}(u; b)$):
+\begin{align*}
+H_{n+1}(u; b)
+&= q^n(u - 1) H_n(u/q; b/q) - b q^n H_n(u; b) \\
+&= (u - 1)\Big(H_n(u; b) - q^{n-1}(q^n - 1) H_{n-1}(u/q; b/q)\Big) - b q^n H_n(u; b) \\
+&= (u - 1 - b q^n) H_n(u; b) - (q^n - 1)\Big(H_n(u; b) + b q^{n-1} H_{n-1}(u; b)\Big) \\
+&= \big(u - b q^n - q^n\big) H_n(u; b) - b q^{n-1}(q^n - 1) H_{n-1}(u; b).
+\end{align*}
+Since $H_n$ and $\widetilde{C}_n$ share the same initial values $n = 0, 1$ and the same three-term recurrence~\eqref{eq:Hn-3term}, $H_n(u; b) = \widetilde{C}_n(u)$ for all $n \ge 0$.
+\end{proof}
+
+\subsection{Proof of Theorem~\ref{thm:fq104}}
+
+\begin{proof}[Proof of Theorem~\ref{thm:fq104}]
+Fix $q > 1$. By~\eqref{eq:Hn-Cn}, the roots $r_k^{(n)}$ of $C_n(x, a; q)$ are related to the roots $u_k(n, b)$ of $H_n(u; b)$ (with $b = a(q - 1) > 0$) by $u_k(n, b) = (q - 1) r_k^{(n)} + 1$. Thus Theorem~\ref{thm:fq104} is equivalent to proving that for every $n \ge 1$ and every $b > 0$, $H_n(u; b)$ has $n$ simple roots $1 < u_1(n, b) < \dots < u_n(n, b)$ satisfying $u_{k+1}(n, b) > q u_k(n, b)$ and $u_k(n, b) < u_k(n - 1, b) < q^{-1} u_{k+1}(n, b)$.
+
+We prove by induction on $n \ge 1$ the following strengthened inductive hypothesis $(\mathcal{I}_n)$, quantified over \emph{all} $b > 0$:
+\begin{enumerate}[label=(\alph*), leftmargin=2em, itemsep=1pt]
+\item $H_n(u; b)$ has $n$ simple real roots $1 < u_1(n, b) < \dots < u_n(n, b)$ with $u_{k+1}(n, b) > q u_k(n, b)$ for $1 \le k \le n - 1$;
+\item If $n \ge 2$, then $u_k(n, b) < u_k(n - 1, b) < q^{-1} u_{k+1}(n, b)$ for $1 \le k \le n - 1$;
+\item $u_k(n, b) < u_k(n, q b) < q u_k(n, b)$ for all $1 \le k \le n$.
+\end{enumerate}
+
+\noindent\textbf{Base case $n = 1$.}
+$H_1(u; b) = u - (1 + b)$ has the unique root $u_1(1, b) = 1 + b > 1$. For every $b > 0$, $1 + b < 1 + q b < q + q b = q(1 + b)$ since $q > 1$. Thus $(\mathcal{I}_1)$ holds.
+
+\medskip
+\noindent\textbf{Inductive step $(\mathcal{I}_{n-1}) \implies (\mathcal{I}_n)$ ($n \ge 2$).}
+Fix $b > 0$ and write $\alpha_k := u_k(n - 1, b)$, $\beta_k := u_k(n - 1, q b)$, and $\gamma_k := u_k(n - 1, b/q)$ for $1 \le k \le n - 1$. Applying $(\mathcal{I}_{n-1})$(a) and~(c) at $b$ and at $b/q$ yields the two strict orderings:
+\begin{align}
+1 < \alpha_1 < \beta_1 < q \alpha_1 < \alpha_2 < \beta_2 < q \alpha_2 < \dots < \alpha_{n-1} < \beta_{n-1} < q \alpha_{n-1}, \label{eq:chain1} \\
+1 < \gamma_1 < \alpha_1 < q \gamma_1 < \gamma_2 < \alpha_2 < q \gamma_2 < \dots < \gamma_{n-1} < \alpha_{n-1} < q \gamma_{n-1}. \label{eq:chain2}
+\end{align}
+Since $H_{n-1}(u; \cdot)$ is monic of degree $n - 1$, its sign alternates across its $n - 1$ simple roots: $\sgn(H_{n-1}(u; \cdot)) = (-1)^{n-1-j}$ strictly between its $j$-th and $(j+1)$-st roots (with $0$-th root $-\infty$ and $n$-th root $+\infty$).
+
+\emph{Step 1: Evaluating $H_n(u; b)$ at $u = 1$ and $u = \alpha_k$ via~\eqref{eq:id2}.}
+At $u = 1$,~\eqref{eq:id2} gives $H_n(1; b) = -b q^{n-1} H_{n-1}(1; b)$. Since $1 < \alpha_1$, $\sgn(H_{n-1}(1; b)) = (-1)^{n-1}$, so $\sgn(H_n(1; b)) = (-1)^n$. At $u = \alpha_k$ ($1 \le k \le n - 1$), $H_{n-1}(\alpha_k; b) = 0$, so~\eqref{eq:id2} gives
+\[
+H_n(\alpha_k; b) = q^{n-1}(\alpha_k - 1) H_{n-1}(\alpha_k / q; b/q).
+\]
+By~\eqref{eq:chain2}, $\gamma_{k-1} < q^{-1} \gamma_k < \alpha_k / q < \gamma_k$ (with $\gamma_0 := 0$), so $\sgn(H_{n-1}(\alpha_k / q; b/q)) = (-1)^{n-k}$. Since $\alpha_k > 1$, we obtain
+\begin{equation}\label{eq:sgn-alpha}
+\sgn(H_n(\alpha_k; b)) = (-1)^{n-k} \qquad (1 \le k \le n - 1).
+\end{equation}
+
+\emph{Step 2: Evaluating $H_n(u; b)$ at $u = q \alpha_k$ via~\eqref{eq:id1}.}
+At $u = q \alpha_k$ ($1 \le k \le n - 1$), $H_{n-1}((q \alpha_k)/q; b) = H_{n-1}(\alpha_k; b) = 0$, so~\eqref{eq:id1} gives
+\[
+H_n(q \alpha_k; b) = -b H_{n-1}(q \alpha_k; q b).
+\]
+By~\eqref{eq:chain1}, $\beta_k < q \alpha_k < \alpha_{k+1} < \beta_{k+1}$ (with $\beta_n := \infty$), so $\sgn(H_{n-1}(q \alpha_k; q b)) = (-1)^{n-1-k}$. Multiplying by $-b < 0$ yields
+\begin{equation}\label{eq:sgn-qalpha}
+\sgn(H_n(q \alpha_k; b)) = (-1)^{n-k} \qquad (1 \le k \le n - 1).
+\end{equation}
+Finally, since $H_n(u; b)$ is monic of degree $n$, $H_n(u; b) > 0$ for sufficiently large $u$.
+
+\emph{Step 3: Establishing $(\mathcal{I}_n)$(a) and~(b).}
+Combining $\sgn(H_n(1; b)) = (-1)^n$,~\eqref{eq:sgn-alpha},~\eqref{eq:sgn-qalpha}, and $H_n(+\infty; b) = +\infty$, we find strict sign changes on the $n$ pairwise disjoint open intervals
+\[
+(1, \alpha_1), \quad (q \alpha_1, \alpha_2), \quad (q \alpha_2, \alpha_3), \quad \dots, \quad (q \alpha_{n-2}, \alpha_{n-1}), \quad (q \alpha_{n-1}, \infty).
+\]
+By the Intermediate Value Theorem and $\deg H_n = n$, $H_n(u; b)$ has $n$ simple roots $u_1(n, b) < \dots < u_n(n, b)$ satisfying
+\begin{equation}\label{eq:root-boxes}
+1 < u_1(n, b) < \alpha_1 < q \alpha_1 < u_2(n, b) < \alpha_2 < \dots < \alpha_{n-1} < q \alpha_{n-1} < u_n(n, b).
+\end{equation}
+Inequalities~\eqref{eq:root-boxes} yield $u_{k+1}(n, b) > q \alpha_k > q u_k(n, b)$ and $u_k(n, b) < \alpha_k < q^{-1} u_{k+1}(n, b)$, establishing $(\mathcal{I}_n)$(a) and~$(\mathcal{I}_n)$(b) for every $b > 0$.
+
+\emph{Step 4: Establishing $(\mathcal{I}_n)$(c) via~\eqref{eq:IdA} and~\eqref{eq:IdB}.}
+Fix $b > 0$ and write $u_k := u_k(n, b)$ and $v_k := u_k(n, q b)$ for $1 \le k \le n$. Applying~\eqref{eq:root-boxes} at $q b$ gives $1 < v_1 < \beta_1 < q \beta_1 < v_2 < \dots < \beta_{n-1} < q \beta_{n-1} < v_n$.
+
+First evaluate~\eqref{eq:IdA} at $u = v_k$ ($1 \le k \le n$), where $H_n(v_k; q b) = 0$:
+\[
+H_n(v_k; b) = b(q^n - 1) H_{n-1}(v_k; q b).
+\]
+Since $\beta_{k-1} < v_k < \beta_k$ (with $\beta_0 := 1$, $\beta_n := \infty$), we have $\sgn(H_{n-1}(v_k; q b)) = (-1)^{n-k}$, so
+\begin{equation}\label{eq:sgn-vk}
+\sgn(H_n(v_k; b)) = (-1)^{n-k} \qquad (1 \le k \le n).
+\end{equation}
+Moreover, by~\eqref{eq:chain1} and~\eqref{eq:root-boxes}: for $k \ge 2$, $v_k > q \beta_{k-1} > q \alpha_{k-1} > \alpha_{k-1} > u_{k-1}$; and for $k \le n - 1$, $v_k < \beta_k < q \alpha_k < u_{k+1}$. Hence $v_k \in (u_{k-1}, u_{k+1})$ for every $1 \le k \le n$ (with $u_0 := 1$, $u_{n+1} := \infty$). Since $H_n(u; b)$ has sign $(-1)^{n-k+1}$ on $(u_{k-1}, u_k)$ and sign $(-1)^{n-k}$ on $(u_k, u_{k+1})$,~\eqref{eq:sgn-vk} forces $v_k \in (u_k, u_{k+1})$, so $u_k(n, b) < u_k(n, q b)$ for all $1 \le k \le n$.
+
+Next evaluate~\eqref{eq:IdB} at $u = u_k$ ($1 \le k \le n$), where $H_n(u_k; b) = 0$:
+\[
+H_n(q u_k; q b) = q^{n-1}(q^n - 1) H_{n-1}(u_k; b).
+\]
+Since $\alpha_{k-1} < u_k < \alpha_k$ by~\eqref{eq:root-boxes}, we have $\sgn(H_{n-1}(u_k; b)) = (-1)^{n-k}$, so
+\begin{equation}\label{eq:sgn-quk}
+\sgn(H_n(q u_k; q b)) = (-1)^{n-k} \qquad (1 \le k \le n).
+\end{equation}
+By~\eqref{eq:chain1} and~\eqref{eq:root-boxes}: for $k \ge 2$, $v_{k-1} < \beta_{k-1} < q \alpha_{k-1} < u_k < q u_k$; and for $k \le n - 1$, $q u_k < q \alpha_k < q \beta_k < v_{k+1}$. Hence $q u_k \in (v_{k-1}, v_{k+1})$ for every $1 \le k \le n$ (with $v_0 := 1$, $v_{n+1} := \infty$). Since $H_n(u; q b)$ has sign $(-1)^{n-k+1}$ on $(v_{k-1}, v_k)$ and sign $(-1)^{n-k}$ on $(v_k, v_{k+1})$,~\eqref{eq:sgn-quk} forces $q u_k \in (v_k, v_{k+1})$, so $u_k(n, q b) < q u_k(n, b)$ for all $1 \le k \le n$. This completes $(\mathcal{I}_n)$(c), closing the induction and proving Theorem~\ref{thm:fq104}.
+\end{proof}
+
+\begin{remark}
+At $n = 2$, $H_2(u; a(q-1)) = u^2 - (a(q^2 - 1) + q + 1) u + (a^2 q(q - 1)^2 + a(q^2 - 1) + q)$ has exact $q$-separation discriminant
+\[
+q(u_1 + u_2)^2 - (q + 1)^2 u_1 u_2 = a(q^2 - 1)^2 > 0,
+\]
+confirming directly why $u_2 > q u_1$ (equivalently $r_2^{(2)} > q r_1^{(2)} + 1$) holds for every $a > 0$ and $q > 1$, and degenerates precisely as $a \to 0^+$ (where $H_n(u; 0) = \prod_{j=0}^{n-1}(u - q^j)$ has exact separation $u_{k+1} = q u_k$).
+\end{remark}
+
+\section{Independent Verification and Formalization}\label{sec:verification}
+
+To ensure complete transparency and machine-checkable reproducibility, all algebraic identities, exact rational certificates, and numerical diagnostics supporting Theorems~\ref{thm:fq101}, \ref{thm:fq102}, \ref{thm:fq103}, and~\ref{thm:fq104} are independently verified in the public companion repository \url{https://github.com/lluiseriksson/fisk-q-interlacing-resolution} across four complementary layers:
+
+\begin{enumerate}[label=(\alph*), leftmargin=2em, itemsep=2pt]
+\item \textbf{Zero-float exact rational verification (\texttt{verify/verify\_zero\_float.py}):} Audited by Python AST inspection to contain zero floating-point calls, zero floating-point literals, and zero floating-point imports. Using exact \texttt{fractions.Fraction} arithmetic, it verifies: Theorem~\ref{thm:fq101} equality and degree reduction across $q \in \{1/2, 2/3, 1, 3/2, 2, 3\}$ and $2 \le n \le 6$; Theorem~\ref{thm:fq102} operator identity, geometric root factorization, rational refutations ($(7/6)^2 < 3/2$, $(11/8)^2 < 2$, $(65/48)^2 < 2$), exact rational bracketing of $\phi$ and $q_*$, and exact double-root certificates at $(q = 5/4, n_0 = 4, t_* = 8404/7625)$ and $(q = 3/2, n_0 = 6, t_* = 94232/51273)$; Theorem~\ref{thm:fq103} Gaussian-rational $n = 2$ identity, sharpness counterexamples at $d = 7/10$ and $d = 18/25$, and telescoping rational identities; and Theorem~\ref{thm:fq104} affine rescaling equivalence~\eqref{eq:Hn-Cn}, all four shift identities~\eqref{eq:id1}, \eqref{eq:id2}, \eqref{eq:IdA}, \eqref{eq:IdB} for $1 \le n \le 6$, and the $n = 2$ discriminant identity.
+\item \textbf{50-digit multiprecision check (\texttt{verify/hp\_check.py}):} Uses \texttt{mpmath} at 50 decimal digits (including 50-digit Aberth-Ehrlich root finding up to degree $n = 20$ for Theorem~\ref{thm:fq103}) to cross-verify all four theorems, high-precision roots of $q^3 - q^2 - 2q - 1 = 0$, and $q$-Charlier root separation for $a \in \{10^{-3}, 10^{-1}, 1/2, 1, 5\}$.
+\item \textbf{Automated test suite (\texttt{tests/test\_all.py}):} Runs under \texttt{pytest -W error} and includes adversarial negative controls confirming that each theorem's sharpness boundary is detected as expected.
+\item \textbf{Lean~4.36.0 \texttt{Init}-only formalization (\texttt{lean/FiskQInterlacing.lean}):} Compiles with \texttt{-DwarningAsError=true}, zero \texttt{sorry}, zero \texttt{admit}, zero \texttt{native\_decide}, and axioms strictly contained in $\{\texttt{propext}, \texttt{Quot.sound}\}$ (verified by \texttt{lean/AuditAxioms.lean}). It formally proves 13 core algebraic theorems and certificates spanning all four problems, including the quadratic $q$-separation inequality, cubic geometric equality, concrete Q102 refutations, 10-digit rational brackets for $\phi$ and $q_*$, the $t_* - 1$ factorization, the cleared-denominator double-root certificate at $(q = 5/4, n_0 = 4)$, the $n = 2$ Gaussian identity and sharpness counterexamples for Q103, exact telescoping sums, the $n = 2$ $q$-Charlier discriminant identity, and universal verification of~\eqref{eq:id1}, \eqref{eq:id2}, \eqref{eq:IdA}, \eqref{eq:IdB} for $n = 2, 3$.
+\end{enumerate}
+
+\begin{thebibliography}{9}
+\bibitem{Fisk2008}
+S.~Fisk, \emph{Polynomials, roots, and interlacing}, preprint (2008), \url{https://arxiv.org/abs/math/0612833}.
+\end{thebibliography}
+
+\end{document}

@@ -1,0 +1,50 @@
+name: Verification CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  python-verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install Python dependencies
+        run: python -m pip install --upgrade pip mpmath pytest
+      - name: Run zero-float exact rational verification (AST 0,0,0)
+        run: python verify/verify_zero_float.py
+      - name: Run 50-digit mpmath verification
+        run: python verify/hp_check.py
+      - name: Run pytest with warnings as errors
+        run: pytest -W error -v
+
+  lean-verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install elan and Lean 4.36.0
+        run: |
+          curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Build Lean 4.36.0 formalization (warningAsError=true)
+        working-directory: lean
+        run: lake build
+      - name: Audit Lean axioms and banned constructs
+        working-directory: lean
+        run: |
+          set -euo pipefail
+          if grep -En '\b(sorry|admit|native_decide)\b' FiskQInterlacing.lean AuditAxioms.lean; then
+            echo "ERROR: Found banned Lean tactic/keyword"
+            exit 1
+          fi
+          AXIOMS_OUT="$(lake env lean AuditAxioms.lean)"
+          echo "$AXIOMS_OUT"
+          if echo "$AXIOMS_OUT" | grep -E 'Classical\.choice|Lean\.ofReduceBool|Lean\.trustCompiler|sorryAx'; then
+            echo "ERROR: Disallowed axiom detected"
+            exit 1
+          fi

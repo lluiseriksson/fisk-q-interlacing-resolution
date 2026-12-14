@@ -1,0 +1,15 @@
+import FiskQInterlacing
+
+#print axioms FiskQInterlacing.quadratic_q_sep_identity
+#print axioms FiskQInterlacing.quadratic_q_sep_ineq
+#print axioms FiskQInterlacing.fq101_cubic_geometric_equality
+#print axioms FiskQInterlacing.fq102_concrete_refutations
+#print axioms FiskQInterlacing.fq102_golden_and_supergolden_brackets
+#print axioms FiskQInterlacing.fq102_tstar_minus_one_identity
+#print axioms FiskQInterlacing.fq102_double_root_q54_n4
+#print axioms FiskQInterlacing.fq103_n2_gaussian_identity
+#print axioms FiskQInterlacing.fq103_sharpness_counterexamples
+#print axioms FiskQInterlacing.telescopeSum_eq
+#print axioms FiskQInterlacing.fq104_n2_affine_discriminant
+#print axioms FiskQInterlacing.fq104_shift_identities_n2
+#print axioms FiskQInterlacing.fq104_shift_identities_n3
