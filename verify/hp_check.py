@@ -5,6 +5,14 @@ Prints HP_ALL_PASS on full verification.
 
 import sys
 import mpmath as mp
+import inspect
+
+def mp_polyroots_desc(desc_coeffs, **kwargs):
+    """Cross-version mp.polyroots accepting descending coefficients without deprecation warnings."""
+    if "asc" in inspect.signature(mp.polyroots).parameters:
+        return mp.polyroots(list(reversed(desc_coeffs)), asc=True, **kwargs)
+    return mp.polyroots(desc_coeffs, **kwargs)
+
 
 mp.mp.dps = 50
 
@@ -215,7 +223,7 @@ def hp_check_theorem4() -> None:
                         nxt[i] -= coeff * c
                 c_prev, c_curr = c_curr, nxt
                 # mp.polyroots expects descending order!
-                rts = mp.polyroots(list(reversed(c_curr)), maxsteps=200, extraprec=40)
+                rts = mp_polyroots_desc(list(reversed(c_curr)), maxsteps=200, extraprec=40)
                 for r in rts:
                     assert abs(r.imag) < mp.mpf("1e-35")
                 rr = sorted([r.real for r in rts])
