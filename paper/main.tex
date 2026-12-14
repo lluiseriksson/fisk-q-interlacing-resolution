@@ -8,6 +8,7 @@
 \usepackage{microtype}
 \usepackage{booktabs}
 \usepackage{enumitem}
+\usepackage{xurl}
 \usepackage[hidelinks]{hyperref}
 
 \theoremstyle{plain}
@@ -48,16 +49,16 @@ In his monograph \emph{Polynomials, roots, and interlacing} (2008, \texttt{arXiv
 \frac{a_{k+1}^2}{a_k a_{k+2}} \ge \frac{1}{q} \cdot \frac{\qint{k+2}\qint{n-k}}{\qint{k+1}\qint{n-k-1}},
 \]
 improving Fisk's factor $4/(q+1)^2$ to the exact constant $1/q$, with equality if and only if $q = 1$ and all roots coincide, or $q \neq 1$ and $f(x) = c \prod_{j=0}^{n-1}(x - \lambda \tilde{q}^j)$ for $\tilde{q} = \max(q, q^{-1})$, $\lambda > 0$, and $c \neq 0$.
-\item \textbf{Question~102 (Symmetric $q$-derivative $\Dqsym$).} We refute Fisk's question asking whether $\Dqsym$ maps $\Hqp$ into $\mathcal{H}_{q^{1/2}}$ for all $q > 1$ and establish the complete root-separation trichotomy governed by two algebraic constants: the golden ratio $\phi = (1+\sqrt{5})/2$ and the square of the supergolden ratio $q_* = \psi^2 \approx 2.1478990357$ (the unique real root of $q^3 - q^2 - 2q - 1 = 0$). Specifically, $\Dqsym f$ is always real-rooted for $f \in \Hqp$, yet: (i) for $1 < q < \phi$, $\Dqsym f$ can attain an exact double root (so $\min \sep = 1$); (ii) at $q = \phi$, all roots are strictly simple while $\inf \sep = 1$; (iii) for $q > \phi$, $\sep(\Dqsym f) > q^2/(q+1)$ universally with sharp infimum $q^2/(q+1)$; and (iv) $\Dqsym(\Hqp) \subseteq \mathcal{H}_{q^{1/2}}^+$ holds if and only if $q \ge q_*$.
+\item \textbf{Question~102 (Symmetric $q$-derivative $\Dqsym$).} We refute Fisk's question asking whether $\Dqsym$ maps $\Hq$ into $\mathcal{H}_{q^{1/2}}$ for all $q > 1$ and establish the complete root-separation trichotomy over both $\Hqp$ and the full Fisk class $\Hq$ (including polynomials vanishing at $x = 0$), governed by two algebraic constants: the golden ratio $\phi = (1+\sqrt{5})/2$ and the square of the supergolden ratio $q_* = \psi^2 \approx 2.1478990357$ (the unique real root of $q^3 - q^2 - 2q - 1 = 0$). Specifically, $\Dqsym f$ is always real-rooted for $f \in \Hq$, yet: (i) for $1 < q < \phi$, $\Dqsym f$ attains exact double roots (so $\min \sep = 1$); (ii) at $q = \phi$, all positive roots are strictly simple while $\inf \sep = 1$; (iii) for $q > \phi$, every polynomial in $\Hq$ with at least two positive roots of $\Dqsym f$ satisfies $\sep(\Dqsym f) > q^2/(q+1)$ sharply (and zero roots of multiplicity $m \ge 1$ yield the strictly stronger positive-root bound $q^{m+1}/(q^m + 1)$); and (iv) $\Dqsym(\Hq) \subseteq \mathcal{H}_{q^{1/2}}$ holds if and only if $q \ge q_*$.
 \item \textbf{Question~103 (Complex perturbation $f + i \alpha f$).} For every orientation-preserving affine map $\alpha(x) = qx + b$ ($q > 0$, $(q,b) \neq (1,0)$) and every real polynomial $f$ satisfying $f \succeq \alpha^2 f$, we prove that all non-fixed-point roots of $f + i \alpha f$ lie in the open lower half-plane and that $g(x) = \prod_{k=1}^n (x - \RePart z_k)$ satisfies $f \succeq g \succeq \alpha f$ (strictly when $f$ does not vanish at the fixed point of $\alpha$). We also show that weakening $f \succeq \alpha^2 f$ to $f \succeq \alpha f$ fails already at degree $n = 2$.
 \item \textbf{Question~104 ($q$-Charlier polynomials).} For every $q > 1$, every $a > 0$ (strictly strengthening Fisk's hypothesis $a > 1$), and every $n \ge 1$, we prove via four universal shift identities that the $q$-Charlier polynomial $C_n(x,a;q)$ has $n$ simple positive roots satisfying the affine separation $r_{k+1}^{(n)} > q r_k^{(n)} + 1 > q r_k^{(n)}$ and strict interlacing $r_k^{(n)} < r_k^{(n-1)} < (r_{k+1}^{(n)} - 1)/q$.
 \end{enumerate}
-All exact algebraic identities, rational counterexamples, double-root certificates, high-precision checks, and an \texttt{Init}-only Lean~4.36.0 formalization are publicly available at \url{https://github.com/lluiseriksson/fisk-q-interlacing-resolution}.
+All exact algebraic identities, rational counterexamples, double-root certificates, high-precision checks, and an \texttt{Init}-only Lean~4.36.0 formalization of 14 core algebraic theorems and certificates are publicly available at \url{https://github.com/lluiseriksson/fisk-q-interlacing-resolution}.
 \end{abstract}
 
 \section{Introduction and Preliminaries}\label{sec:intro}
 
-The geometry of zeros of polynomials under linear operators and affine transformations is a central theme connecting classical analysis, orthogonal polynomials, and combinatorics. In Chapter~11 of his monograph \emph{Polynomials, roots, and interlacing}~\cite{Fisk2008}, Steve Fisk systematically studied polynomials whose roots satisfy an affine separation condition, posing four consecutive open questions (Questions~101, 102, 103, and 104 in his master problem list) that remained unresolved. The purpose of this paper is to give complete, self-contained proofs resolving all four problems.
+The geometry of zeros of polynomials under linear operators and affine transformations is a central theme connecting classical analysis, orthogonal polynomials, and combinatorics. In Chapter~11 (\texttt{affine.tex}) and the master open-problem list (\texttt{ques.tex}) of his monograph \emph{Polynomials, roots, and interlacing}~\cite{Fisk2008}, Steve Fisk systematically studied polynomials whose roots satisfy an affine separation condition $f \succeq \alpha f$, posing four consecutive open questions (Questions~101, 102, 103, and 104). Specifically: Question~101 asks for the sharp $q$-Newton coefficient bound on $a_{k+1}^2/(a_k a_{k+2})$ for $q$-separated polynomials; Question~102 asks whether the symmetric $q$-derivative $\Dqsym$ maps $\Hq$ into $\mathcal{H}_{q^{1/2}}$; Question~103 asks whether $f \succeq \alpha^2 f$ implies that the polynomial $g(x) = \prod_k (x - \RePart z_k)$ built from the roots $z_k$ of $f + i \alpha f$ satisfies $f \succeq g \succeq \alpha f$; and Question~104 asks whether the $q$-Charlier polynomials $C_n(x,a;q)$ belong to $\Hq$ for $q > 1$ and $a > 1$ (where classical real-rootedness and ordinary interlacing already follow from Favard's theorem, while $q$-separation does not). The purpose of this paper is to give complete, self-contained proofs resolving all four problems.
 
 \subsection{Interlacing and Affine Separation}
 
@@ -66,13 +67,13 @@ Let $\mathcal{H} \subset \mathbb{R}[x]$ denote the set of nonzero real polynomia
 s_1 \le r_1 \le s_2 \le r_2 \le \dots \le s_n \le r_n
 \qquad (\text{respectively, } s_1 < r_1 < s_2 < r_2 < \dots < s_n < r_n).
 \]
-For a real polynomial $f$ and an affine map $\alpha(x) = qx + b$ with $q > 0$, we define $(\alpha f)(x) = f(qx + b)$ and $\Ha = \{ f \in \mathcal{H} : f \succeq \alpha f \}$. When $\alpha(x) = qx$, we write $\Hq = \Ha$, and we denote by $\Hqp(n)$ the class of degree-$n$ real polynomials whose roots are strictly positive and $q$-separated:
+For a real polynomial $f$ and an affine map $\alpha(x) = qx + b$ with $q > 0$, we define $(\alpha f)(x) = f(qx + b)$ and $\Ha = \{ f \in \mathcal{H} : f \succeq \alpha f \}$. When $\alpha(x) = qx$, we write $\Hq = \Ha$. By Lemma~\ref{lem:affine-char} below, for $q > 1$ a degree-$n$ polynomial lies in $\Hq$ if and only if its roots satisfy $0 \le r_1 \le \dots \le r_n$ with $r_{j+1} \ge q r_j$ (allowing a root of any multiplicity $m \ge 0$ at $x = 0$), whereas for $0 < q < 1$ it lies in $\Hq$ if and only if its roots satisfy $r_1 \le \dots \le r_n \le 0$ with $|r_j| \ge q^{-1}|r_{j+1}|$. For any $q > 0$, we denote by $\Hqp(n)$ the class of degree-$n$ real polynomials whose roots are strictly positive and $\max(q, q^{-1})$-separated:
 \[
 0 < r_1 \le r_2 \le \dots \le r_n, \qquad \frac{r_{j+1}}{r_j} \ge \max(q, q^{-1}) \quad (1 \le j \le n-1).
 \]
-For $q \neq 1$, these roots are automatically distinct and strictly increasing. For any polynomial $p$ with positive real roots $0 < t_1 \le t_2 \le \dots \le t_m$ ($m \ge 2$), we define its multiplicative root separation by
+When $q > 1$, $\Hqp(n)$ coincides with $\{f \in \Hq : \deg f = n,\, f(0) \neq 0\}$; when $0 < q < 1$, the reflection $x \mapsto -x$ maps $\{f \in \Hq : \deg f = n,\, f(0) \neq 0\}$ bijectively onto $\Hqp(n)$ while leaving the coefficient ratios $a_{k+1}^2/(a_k a_{k+2})$ unchanged. For $q \neq 1$, all roots in $\Hqp(n)$ are automatically distinct and strictly increasing. For any polynomial $p$ with at least two strictly positive real roots $0 < t_1 \le t_2 \le \dots \le t_r$ ($r \ge 2$), we define the multiplicative separation of its positive roots by
 \[
-\sep(p) := \min_{1 \le j \le m-1} \frac{t_{j+1}}{t_j} \ge 1.
+\sep(p) := \min_{1 \le j \le r-1} \frac{t_{j+1}}{t_j} \ge 1.
 \]
 We also use the standard $q$-integers $\qint{m} := 1 + q + \dots + q^{m-1}$ for integers $m \ge 0$ (with $\qint{0} = 0$, and $\qint{m} = (q^m - 1)/(q - 1)$ for $q \neq 1$), $q$-factorials $\qint{m}! := \prod_{j=1}^m \qint{j}$, and $q$-binomial coefficients $\qbinom{n}{k} := \qint{n}!/(\qint{k}!\qint{n-k}!)$.
 
@@ -214,7 +215,7 @@ Let $q > 1$. For every $n \ge 2$ and every $f \in \Hqp(n)$, the polynomial $\Dqs
 \sep(\Dqsym f) > \frac{q^2}{q + 1} > 1,
 \end{equation}
 and the constant $q^2/(q + 1)$ is sharp: $\inf_{f \in \Hqp} \sep(\Dqsym f) = q^2/(q + 1)$, approached by $f_n(x) = \prod_{j=0}^{n-1}(x - q^j)$ with exact ratio $\frac{q^2}{q+1}(1 + q^{-n})$.
-\item \textbf{Answer to Fisk Question~102.} The inclusion $\Dqsym(\Hqp) \subseteq \mathcal{H}_{q^{1/2}}^+$ holds if and only if $q \ge q_* = \psi^2$, where $q_*$ is the unique real root of $q^3 - q^2 - 2q - 1 = 0$. For every $1 < q < q_*$, the geometric family $f_n$ violates $\sep(\Dqsym f_n) \ge q^{1/2}$ for all sufficiently large $n$.
+\item \textbf{Answer to Fisk Question~102.} Both $\Dqsym(\Hq) \subseteq \mathcal{H}_{q^{1/2}}$ and $\Dqsym(\Hqp) \subseteq \mathcal{H}_{q^{1/2}}^+$ hold if and only if $q \ge q_* = \psi^2$, where $q_*$ is the unique real root of $q^3 - q^2 - 2q - 1 = 0$. For every $1 < q < q_*$, the geometric family $f_n \in \Hqp(n) \subset \Hq$ violates $\sep(\Dqsym f_n) \ge q^{1/2}$ for all sufficiently large $n$. Conversely, for every $q \ge q_*$ and every $f \in \Hq$ (including polynomials with a root at $x = 0$ of arbitrary multiplicity $m \ge 1$, proved in Proposition~\ref{prop:zero-roots}), $\Dqsym f \in \mathcal{H}_{q^{1/2}}$.
 \end{enumerate}
 \end{theorem}
 
@@ -239,7 +240,7 @@ By Lemma~\ref{lem:qrolle}(ii), $h \in \Hqp(n-1)$ has simple positive roots $0 < 
 \[
 s_1 < q s_1 \le s_2 < q s_2 \le \dots \le s_{n-1} < q s_{n-1}.
 \]
-Furthermore, $\lc(h(q^{-1} x)) = q^{-(n-1)} \lc(h)$ has the same sign as $\lc(h)$. By Obreschkoff's theorem~\cite{Fisk2008}, every positive linear combination $h(x) + c h(q^{-1} x)$ ($c > 0$) has all real roots, and its $j$-th root $t_j$ lies in the closed interval $[s_j, q s_j]$ (explicitly, any common root $q s_j = s_{j+1}$ factors out, and the remaining strictly interlacing roots produce sign changes on every open subinterval).
+Furthermore, $\lc(h(q^{-1} x)) = q^{-(n-1)} \lc(h)$ has the same sign as $\lc(h)$. We verify real-rootedness and root localization directly (an instance of Obreschkoff's theorem~\cite{Fisk2008}): assume without loss of generality that $\lc(h) > 0$, let $c > 0$, and factor out the greatest common divisor $d(x) = \prod_{j \in C}(x - s_j)$ of $h(x)$ and $h(q^{-1} x)$, where $C := \{j \in \{2, \dots, n-1\} : s_j = q s_{j-1}\}$. Write $h(x) = d(x) \hat{h}_1(x)$ and $h(q^{-1} x) = q^{-(n-1)} d(x) \hat{h}_2(x)$ with monic coprime factors of degree $k := n - 1 - |C|$. The remaining roots of $\hat{h}_1$ and $\hat{h}_2$ still strictly interlace: $\hat{s}_1 < \hat{u}_1 < \hat{s}_2 < \hat{u}_2 < \dots < \hat{s}_k < \hat{u}_k$, where each interval $(\hat{s}_r, \hat{u}_r)$ is contained in $[s_j, q s_j]$ for the corresponding index $j$. At each $\hat{s}_r$, $\hat{h}_1(\hat{s}_r) = 0$ while $\sgn(\hat{h}_2(\hat{s}_r)) = (-1)^{k-r+1}$; at each $\hat{u}_r$, $\hat{h}_2(\hat{u}_r) = 0$ while $\sgn(\hat{h}_1(\hat{u}_r)) = (-1)^{k-r}$. By the Intermediate Value Theorem, $\hat{h}_1(x) + c q^{-(n-1)} \hat{h}_2(x)$ has a unique simple root in each open interval $(\hat{s}_r, \hat{u}_r)$. Recombining with the $|C|$ common roots $s_j = q s_{j-1}$ yields $n - 1$ positive real roots $0 < t_1 \le \dots \le t_{n-1}$ satisfying $s_j \le t_j \le q s_j$ for all $1 \le j \le n - 1$.
 \end{proof}
 
 \begin{lemma}[Exact Spectrum of $\Dqsym f_n$]\label{lem:fn-spectrum}
@@ -257,13 +258,13 @@ f_n(qx) - f_n(q^{-1} x) = \prod_{j=1}^{n-2}(x - q^j) \Big(q^n(x - q^{-1})(x - 1)
 Expanding the quadratic bracket yields
 \begin{align*}
 q^n(x^2 - (1 + q^{-1})x + q^{-1}) &- q^{-n}(x^2 - q^{n-1}(q + 1)x + q^{2n-1}) \\
-&= (q^n - q^{-n}) x^2 - (q^n + 1)(1 + q^{-1}) x \\
-&= x \Big((q^n - q^{-n}) x - q^{-1}(q^n + 1)(q + 1)\Big).
+&= (q^n - q^{-n}) x^2 - (q^n - 1)(1 + q^{-1}) x \\
+&= x \Big((q^n - q^{-n}) x - q^{-1}(q^n - 1)(q + 1)\Big).
 \end{align*}
 Dividing by $(q - q^{-1}) x$ removes the factor $x$ and leaves the single additional root
 \[
-r_*(n, q) = \frac{q^{-1}(q^n + 1)(q + 1)}{q^n - q^{-n}}
-= \frac{q^{n-1}(q^n + 1)(q + 1)}{q^{2n} - 1}
+r_*(n, q) = \frac{q^{-1}(q^n - 1)(q + 1)}{q^n - q^{-n}}
+= \frac{q^{n-1}(q^n - 1)(q + 1)}{q^{2n} - 1}
 = \frac{q^{n-1}(q + 1)}{q^n + 1}. \qedhere
 \]
 \end{proof}
@@ -311,7 +312,7 @@ Since $q \ge \phi \iff q^2 - q - 1 \ge 0 \iff q/(q - 1) \le q^2$, it follows tha
 We now locate one root of $g$ in each of the $n - 1$ pairwise disjoint half-open intervals $I_j := [s_j, (1 + q^{-1}) s_j)$ ($1 \le j \le n - 1$, disjoint because $(1 + q^{-1}) s_j \le q s_j \le s_{j+1}$):
 \begin{itemize}[leftmargin=2em, itemsep=1pt]
 \item If $j \ge 2$ and $s_j = q s_{j-1}$, then $s_j \in I_j$ is a simple root of $g$.
-\item If $j = 1$ or $s_{j-1} < q^{-1} s_j$, then $g(s_j) = q^{-1} h(q^{-1} s_j)$ has sign $(-1)^{n-j}$. Approaching the right endpoint $x_j := (1 + q^{-1}) s_j$ from the left, either $x_j < q s_j$ (so $g(x_j)$ has sign $(-1)^{n-1-j}$ by~\eqref{eq:dqsym-tele}), or $q = \phi$ and $x_j = q s_j = s_{j+1}$ (in which case $g(s_{j+1}) = 0$ and $\sgn(g'(s_{j+1})) = (-1)^{n-j-2} = (-1)^{n-j}$, so $g(s_{j+1} - \varepsilon)$ has sign $(-1)^{n-1-j}$ for sufficiently small $\varepsilon > 0$). By the Intermediate Value Theorem, $g$ has a root $t_j \in (s_j, x_j) \subset I_j$.
+\item If $j = 1$ or $s_{j-1} < q^{-1} s_j$, then $g(s_j) = q^{-1} h(q^{-1} s_j)$ has sign $(-1)^{n-j}$. At the right endpoint $x_j := (1 + q^{-1}) s_j$, there are three exhaustive cases: (a) $x_j < q s_j$ (so $g(x_j)$ has sign $(-1)^{n-1-j}$ by~\eqref{eq:dqsym-tele}); (b) $q = \phi$ and $x_j = q s_j < s_{j+1}$ (so $h(q^{-1} x_j) = h(s_j) = 0$ and $g(x_j) = h(q s_j)$ has sign $(-1)^{n-1-j}$); or (c) $q = \phi$ and $x_j = q s_j = s_{j+1}$ (so $g(s_{j+1}) = 0$ and $\sgn(g'(s_{j+1})) = (-1)^{n-j-2} = (-1)^{n-j}$, whence $g(s_{j+1} - \varepsilon)$ has sign $(-1)^{n-1-j}$ for sufficiently small $\varepsilon > 0$). In all three cases, the Intermediate Value Theorem gives a root $t_j \in (s_j, x_j) \subset I_j$.
 \end{itemize}
 Since $\deg(g) = n - 1$ and the $I_j$ are pairwise disjoint, $g$ has exactly one simple root $t_j \in I_j$ for each $1 \le j \le n - 1$. Therefore, for every $1 \le j \le n - 2$,
 \[
@@ -371,9 +372,58 @@ For $q > 1$, we have
 \[
 \frac{q^2}{q + 1} \ge q^{1/2} \iff q^3 \ge (q + 1)^2 \iff q^3 - q^2 - 2q - 1 \ge 0.
 \]
-The cubic $P(q) := q^3 - q^2 - 2q - 1$ satisfies $P(1) = -3 < 0$, $P(2) = -1 < 0$, $P(3) = 11 > 0$, and $P'(q) = 3q^2 - 2q - 2$ has its larger root at $(1 + \sqrt{7})/3 \approx 1.215$, with $P(q) < 0$ on $[1, 2]$. Hence $P$ has a unique real root $q_* \in (2, 3)$, and substituting $q = \psi^2$ into $P(q) = 0$ gives $(\psi^3 - \psi^2 - 1)(\psi^3 + \psi^2 - 1) = 0$ with $\psi > 1$, so $q_* = \psi^2$ is the square of the supergolden ratio $\psi$.
+The cubic $P(q) := q^3 - q^2 - 2q - 1$ satisfies $P(1) = -3 < 0$, $P(2) = -1 < 0$, $P(3) = 11 > 0$, and $P'(q) = 3q^2 - 2q - 2$ has its larger root at $(1 + \sqrt{7})/3 \approx 1.215$, with $P(q) < 0$ on $[1, 2]$. Hence $P$ has a unique real root $q_* \in (2, 3)$, and substituting $q = \psi^2$ into $P(q) = 0$ yields the exact factorization
+\[
+P(\psi^2) = \psi^6 - \psi^4 - 2\psi^2 - 1 = (\psi^3 - \psi^2 - 1)(\psi^3 + \psi^2 + 1) = 0.
+\]
+Since $\psi > 1$, the second factor is strictly positive, so $\psi^3 - \psi^2 - 1 = 0$ and $q_* = \psi^2$ is the square of the supergolden ratio $\psi$.
 
-If $q \ge q_* > \phi$, then~\eqref{eq:fq102-bound} gives $\sep(\Dqsym f) > q^2/(q + 1) \ge q^{1/2}$ for every $f \in \Hqp$, so $\Dqsym(\Hqp) \subseteq \mathcal{H}_{q^{1/2}}^+$. Conversely, if $1 < q < q_*$, then either $1 < q \le \phi$ (where $\inf \sep = 1 < q^{1/2}$ by~(i) and~(ii)), or $\phi < q < q_*$ (where $\sep(\Dqsym f_n) = \frac{q^2}{q+1}(1 + q^{-n}) \to \frac{q^2}{q+1} < q^{1/2}$ by~(iii)), so $\Dqsym f_n \notin \mathcal{H}_{q^{1/2}}^+$ for all sufficiently large $n$.
+If $q \ge q_* > \phi$, then~\eqref{eq:fq102-bound} gives $\sep(\Dqsym f) > q^2/(q + 1) \ge q^{1/2}$ for every $f \in \Hqp$, and Proposition~\ref{prop:zero-roots} below extends this identically to all $f \in \Hq$ with roots at $x = 0$, so $\Dqsym(\Hq) \subseteq \mathcal{H}_{q^{1/2}}$. Conversely, if $1 < q < q_*$, then either $1 < q \le \phi$ (where $\inf \sep = 1 < q^{1/2}$ by~(i) and~(ii)), or $\phi < q < q_*$ (where $\sep(\Dqsym f_n) = \frac{q^2}{q+1}(1 + q^{-n}) \to \frac{q^2}{q+1} < q^{1/2}$ by~(iii)), so $\Dqsym f_n \notin \mathcal{H}_{q^{1/2}}$ for all sufficiently large $n$.
+\end{proof}
+
+\begin{proposition}[Zero-Root Members of $\Hq$ under $\Dqsym$]\label{prop:zero-roots}
+Let $q > 1$, let $m \ge 1$ and $p \ge 0$, and let $f(x) = x^m F(x) \in \Hq(m + p)$ where $F \in \Hqp(p)$ (with $F$ a nonzero constant if $p = 0$). Then:
+\begin{enumerate}[label=(\roman*), leftmargin=2em, itemsep=1pt]
+\item Writing $h := \Dq f$, we have $h(x) = x^{m-1} \tilde{h}(x)$ where $\tilde{h}(x) := (q^m F(qx) - F(x))/(q - 1) \in \Hqp(p)$, and
+\begin{equation}\label{eq:dqsym-zero-id}
+(\Dqsym f)(x) = \frac{q}{q + 1} x^{m-1} \Big(\tilde{h}(x) + q^{-m} \tilde{h}(q^{-1} x)\Big).
+\end{equation}
+\item $\Dqsym f$ has $x = 0$ as a root of multiplicity $m - 1$ together with $p$ positive real roots $0 < t_1 \le \dots \le t_p$.
+\item Whenever $q \ge \phi$ and $p \ge 2$, all $p$ positive roots of $\Dqsym f$ are strictly simple and satisfy
+\begin{equation}\label{eq:dqsym-zero-sep}
+\sep(\Dqsym f) > \frac{q^{m+1}}{q^m + 1} \ge \frac{q^2}{q + 1}.
+\end{equation}
+In particular, for every $q \ge q_*$, every $f \in \Hq$ (with or without roots at $x = 0$) satisfies $\Dqsym f \in \mathcal{H}_{q^{1/2}}$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+If $p = 0$, then $f(x) = c x^m$ and $(\Dqsym f)(x) = c \frac{q^m - q^{-m}}{q - q^{-1}} x^{m-1} \in \mathcal{H}_{q^{1/2}}$ directly. Assume $p \ge 1$ and let $0 < r_1 < \dots < r_p$ be the roots of $F \in \Hqp(p)$ with $r_{j+1} \ge q r_j$, taking $F$ monic without loss of generality.
+
+For~(i), computing $\Dq f$ directly yields
+\[
+h(x) = \frac{f(qx) - f(x)}{(q - 1) x} = \frac{q^m x^m F(qx) - x^m F(x)}{(q - 1) x} = x^{m-1} \tilde{h}(x),
+\]
+where $\tilde{h}(x) = (q^m F(qx) - F(x))/(q - 1)$ has degree $p$ and leading coefficient $(q^{m+p} - 1)/(q - 1) > 0$. Substituting $h(x) = x^{m-1} \tilde{h}(x)$ into the exact operator identity~\eqref{eq:dqsym-id} gives
+\[
+(\Dqsym f)(x) = \frac{q}{q + 1}\Big(x^{m-1} \tilde{h}(x) + q^{-1} (q^{-1} x)^{m-1} \tilde{h}(q^{-1} x)\Big)
+= \frac{q}{q + 1} x^{m-1} \Big(\tilde{h}(x) + q^{-m} \tilde{h}(q^{-1} x)\Big),
+\]
+establishing~\eqref{eq:dqsym-zero-id}. To verify $\tilde{h} \in \Hqp(p)$, evaluate $\tilde{h}$ at $x = 0$ and $x = r_1/q$: $\tilde{h}(0) = \qint{m} F(0)$ has sign $(-1)^p$, while $\tilde{h}(r_1/q) = -F(r_1/q)/(q - 1)$ has sign $-(-1)^p = (-1)^{p-1}$ (since $0 < r_1/q < r_1$), producing a root $s_1 \in (0, r_1/q)$. For each $1 \le j \le p - 1$: if $r_{j+1} = q r_j$, then $\tilde{h}(r_j) = 0$ gives $s_{j+1} = r_j = r_{j+1}/q$; if $r_{j+1} > q r_j$, then $\sgn(\tilde{h}(r_j)) = \sgn(q^m F(q r_j)) = (-1)^{p-j}$ and $\sgn(\tilde{h}(r_{j+1}/q)) = \sgn(-F(r_{j+1}/q)) = (-1)^{p-j-1}$, giving a root $s_{j+1} \in (r_j, r_{j+1}/q)$. These $p$ pairwise disjoint sets locate all $p$ roots $0 < s_1 < \dots < s_p$ of $\tilde{h}$, with $s_2/s_1 > r_1/(r_1/q) = q$ and $s_{j+1}/s_j \ge r_j/(r_j/q) = q$ for $j \ge 2$. Hence $\tilde{h} \in \Hqp(p)$.
+
+Part~(ii) follows immediately from~\eqref{eq:dqsym-zero-id} and Lemma~\ref{lem:dqsym-op} applied to $\tilde{h} \in \Hqp(p)$ with weight $c = q^{-m} > 0$.
+
+For~(iii), let $q \ge \phi$ and $p \ge 2$, and set $\tilde{g}(x) := \tilde{h}(x) + q^{-m} \tilde{h}(q^{-1} x)$. Repeating Step~1 of Theorem~\ref{thm:fq102} verbatim with $h$ replaced by $\tilde{h} \in \Hqp(p)$ and the factor $q^{-1}$ replaced by $q^{-m}$ yields, for every $x = \theta s_j$ with $\theta \in (1, q)$,
+\[
+\left|\frac{q^{-m} \tilde{h}(q^{-1} x)}{\tilde{h}(x)}\right|
+\le q^{-(m-1)-j} \cdot \frac{1 - q^{-(p+1-j)}\theta}{\theta - 1}
+< \frac{1}{q^m(\theta - 1)}.
+\]
+Since $1 + q^{-m} \le 1 + q^{-1} \le q$ (as $m \ge 1$ and $q \ge \phi$), $\tilde{g}(x)$ has the same sign as $\tilde{h}(x)$ on $[(1 + q^{-m}) s_j, s_{j+1})$. At any common root $s_j = q s_{j-1}$, we have $\tilde{g}'(s_j) = \tilde{h}'(s_j) + q^{-(m+1)} \tilde{h}'(s_{j-1})$, and $|\tilde{h}'(s_{j-1})/\tilde{h}'(s_j)| < q/(q - 1) \le q^2 \le q^{m+1}$, so $\tilde{g}'(s_j)$ has the same nonzero sign as $\tilde{h}'(s_j)$. Consequently, each pairwise disjoint interval $[s_j, (1 + q^{-m}) s_j)$ ($1 \le j \le p$) contains a unique simple root $t_j$ of $\tilde{g}$, giving
+\[
+\frac{t_{j+1}}{t_j} > \frac{s_{j+1}}{(1 + q^{-m}) s_j} \ge \frac{q}{1 + q^{-m}} = \frac{q^{m+1}}{q^m + 1} \ge \frac{q^2}{q + 1}.
+\]
+Finally, by Lemma~\ref{lem:affine-char}(ii), a polynomial $x^{m-1}\tilde{g}(x)$ with $m - 1$ roots at $0$ and positive roots $0 < t_1 < \dots < t_p$ belongs to $\mathcal{H}_{q^{1/2}}$ if and only if $t_{j+1}/t_j \ge q^{1/2}$ for $1 \le j \le p - 1$ (since $0 \ge 0$ and $t_1 - 0 \ge q^{1/2}(0 - 0)$ hold automatically). When $q \ge q_*$,~\eqref{eq:dqsym-zero-sep} gives $t_{j+1}/t_j > q^2/(q + 1) \ge q^{1/2}$, so $\Dqsym f \in \mathcal{H}_{q^{1/2}}$.
 \end{proof}
 
 \begin{remark}[Explicit Rational Certificates for Theorem~\ref{thm:fq102}]\label{rem:fq102-certs}
@@ -399,7 +449,6 @@ Exact rational bracketing gives
 \qquad
 \frac{21478990357}{10^{10}} < q_* < \frac{21478990358}{10^{10}}.
 \]
-Note also that if $f \in \Hq$ vanishes at $x = 0$ with multiplicity $m \ge 1$, factoring out $x^{m-1}$ replaces the weight $q^{-1}$ in~\eqref{eq:dqsym-id} by $q^{-m} \le q^{-1}$, which strengthens the telescoping bound~\eqref{eq:dqsym-tele} on the positive roots.
 \end{remark}
 
 \section{Resolution of Fisk Question 103: Complex Perturbation Interlacing}\label{sec:fq103}
@@ -545,20 +594,49 @@ Inserting (a) and (b) into~\eqref{eq:caseB-diff} gives $2 \sum_{j=1}^n \theta_j 
 
 \subsection{Proof of Theorem~\ref{thm:fq103}}
 
+We first record the exact half-plane orientation of the Hermite-Biehler theorem in self-contained form.
+
+\begin{lemma}[Lower Half-Plane Orientation]\label{lem:hb-orientation}
+Let $p, q \in \mathcal{H}$ be degree-$n$ polynomials ($n \ge 1$) with $\sgn(\lc(p)) = \sgn(\lc(q))$ and strictly interlacing roots $p \succ q$. Then every complex root of $p(z) + i q(z)$ lies strictly in the open lower half-plane $\mathbb{C}_- = \{z \in \mathbb{C} : \ImPart z < 0\}$.
+\end{lemma}
+
+\begin{proof}
+Dividing by $\lc(p) \neq 0$, write $p(z) = \prod_{j=1}^n (z - r_j)$ and $q(z) = c \prod_{j=1}^n (z - s_j)$ with $c > 0$ and $s_1 < r_1 < s_2 < r_2 < \dots < s_n < r_n$. Partial-fraction decomposition gives
+\[
+\frac{q(z)}{p(z)} = c + \sum_{j=1}^n \frac{w_j}{z - r_j}, \qquad w_j := \frac{q(r_j)}{p'(r_j)}.
+\]
+For each $1 \le j \le n$, both $p'(r_j) = \prod_{m \neq j}(r_j - r_m)$ and $q(r_j)/c = \prod_{m=1}^n (r_j - s_m)$ have exactly $n - j$ negative factors, so $w_j > 0$ strictly. Consequently, for every $z = u + i v \in \mathbb{C}$ with $p(z) \neq 0$,
+\[
+\ImPart\left(\frac{q(z)}{p(z)}\right) = -v \sum_{j=1}^n \frac{w_j}{(u - r_j)^2 + v^2}.
+\]
+Since $p$ and $q$ are coprime, any root $z$ of $p(z) + i q(z) = 0$ satisfies $p(z) \neq 0$ and $q(z)/p(z) = i$, hence $\ImPart(q(z)/p(z)) = 1 > 0$, which forces $v = \ImPart z < 0$.
+\end{proof}
+
 \begin{proof}[Proof of Theorem~\ref{thm:fq103}]
 Note first that $\alpha^2(x) = q^2 x + b(q + 1)$, so by Lemma~\ref{lem:affine-char}, $f \succeq \alpha^2 f$ automatically implies $f \succeq \alpha f$. Since $q > 0$, $\lc(\alpha f) = q^n \lc(f)$ has the same sign as $\lc(f)$. We treat the three regimes of Lemma~\ref{lem:affine-char}.
 
 \medskip
 \noindent\textbf{Case 1: $q = 1$, $b > 0$.}
-By affine conjugation $x \mapsto b x$, we may assume $\alpha(x) = x + 1$ and $f(x) = \prod_{j=1}^n (x - x_j)$ with $x_{j+1} - x_j \ge 2$. Since $f \succ \alpha f$ (all roots are simple and disjoint), the Hermite-Biehler theorem~\cite{Fisk2008} implies that all $n$ roots of $f(z) + i f(z + 1)$ lie strictly in the open lower half-plane $\mathbb{C}_-$ (as confirmed at $n = 1$: $(z - x_1) + i(z + 1 - x_1) = 0 \implies z = x_1 - \frac{1}{2} - \frac{i}{2} \in \mathbb{C}_-$).
-
-For every root $z \in \mathbb{C}_-$ of $f(z) + i f(z + 1) = 0$, we have $\prod_{j=1}^n \frac{z - (x_j - 1)}{z - x_j} = \frac{f(z + 1)}{f(z)} = i$, so
+By affine conjugation $x \mapsto b x$, we may assume $\alpha(x) = x + 1$ and $f(x) = \prod_{j=1}^n (x - x_j)$ with $x_{j+1} - x_j \ge 2$. Since $f \succ \alpha f$, Lemma~\ref{lem:hb-orientation} implies that all $n$ roots of $f(z) + i f(z + 1)$ lie strictly in $\mathbb{C}_-$. Every root $z \in \mathbb{C}_-$ satisfies $\prod_{j=1}^n \frac{z - (x_j - 1)}{z - x_j} = \frac{f(z + 1)}{f(z)} = i$, so
 \[
 \sum_{j=1}^n \theta_{[x_j - 1, x_j]}(z) \equiv \frac{\pi}{2} \pmod{2\pi}.
 \]
-By Lemma~\ref{lem:add-barrier}, no root in $\mathbb{C}_-$ can lie on any vertical ray $\RePart z = x_k - 1$ or $\RePart z = x_k$. Now introduce the continuous gap-dilation homotopy $x_j(t) := t x_j$ for $t \ge 1$ and $f_t(x) := \prod_{j=1}^n (x - x_j(t))$. For every $t \ge 1$, $x_{j+1}(t) - x_j(t) \ge 2t \ge 2$, so the roots $z_1(t), \dots, z_n(t)$ of $f_t + i \alpha f_t$ remain in $\mathbb{C}_-$ and never cross the $2n$ moving vertical rays $\RePart z = x_k(t) - 1$ or $\RePart z = x_k(t)$.
+By Lemma~\ref{lem:add-barrier}, no root in $\mathbb{C}_-$ lies on any vertical ray $\RePart z = x_k - 1$ or $\RePart z = x_k$.
 
-For $t$ sufficiently large, apply Rouch\'e's theorem on the disk $|z - (x_k(t) - \frac{1}{2} - \frac{i}{2})| = \frac{1}{4}$ inside the open strip $\{x_k(t) - 1 < \RePart z < x_k(t), \, \ImPart z < 0\}$: as $t \to \infty$, for every $j \neq k$ we have $(z - x_j(t) + 1)/(z - x_j(t)) = 1 + O(1/t)$, so the equation $(z - x_k(t)) + i(z - x_k(t) + 1) \prod_{j \neq k} \frac{z - x_j(t) + 1}{z - x_j(t)} = 0$ has a unique root $z_k(t) = x_k(t) - \frac{1}{2} - \frac{i}{2} + O(1/t)$ inside the $k$-th strip. By continuity of the roots as $t$ decreases from $\infty$ to $1$, each open strip $(x_k - 1, x_k) \times (-\infty, 0)$ contains exactly one root $z_k$ at $t = 1$. Hence $x_k - 1 < \RePart z_k < x_k$ for all $1 \le k \le n$, i.e., $f \succ g \succ \alpha f$.
+Introduce the continuous gap-dilation homotopy $x_j(t) := t x_j$ for $t \ge 1$ and $f_t(x) := \prod_{j=1}^n (x - x_j(t))$, so $x_{j+1}(t) - x_j(t) \ge 2t \ge 2$ for all $t \ge 1$. For each $k \in \{1, \dots, n\}$, consider the circle $\Gamma_k(t) := \{z \in \mathbb{C} : |z - c_k(t)| = \frac{1}{4}\}$ centered at $c_k(t) := x_k(t) - \frac{1}{2} - \frac{i}{2}$; since $\frac{1}{4} < \frac{1}{2}$, the closed disk bounded by $\Gamma_k(t)$ lies strictly inside the open strip $S_k(t) := (x_k(t) - 1, x_k(t)) \times (-\infty, 0)$. On $\Gamma_k(t)$, rewrite $(f_t(z) + i f_t(z + 1)) / \prod_{j \neq k}(z - x_j(t)) = P_k(z) + E_k(z)$, where
+\begin{align*}
+P_k(z) &:= (z - x_k(t)) + i(z - x_k(t) + 1) = (1 + i)(z - c_k(t)), \\
+E_k(z) &:= i(z - x_k(t) + 1)\left(\prod_{j \neq k} \frac{z - x_j(t) + 1}{z - x_j(t)} - 1\right).
+\end{align*}
+On $\Gamma_k(t)$, we have $|P_k(z)| = \sqrt{2}/4 > 0.35$, $|z - x_k(t) + 1| \le \frac{\sqrt{2}}{2} + \frac{1}{4} < 1$, and $|z - x_k(t)| \le \frac{\sqrt{2}}{2} + \frac{1}{4} < 1$. For every $j \neq k$ and $t \ge 1$, $|x_k(t) - x_j(t)| \ge 2t$, so $|z - x_j(t)| \ge 2t - 1$ and hence
+\[
+\left|\frac{z - x_j(t) + 1}{z - x_j(t)} - 1\right| = \frac{1}{|z - x_j(t)|} \le \frac{1}{2t - 1}.
+\]
+Using the elementary bound $|\prod_{j=1}^{n-1}(1 + w_j) - 1| \le (1 + \delta)^{n-1} - 1$ whenever $|w_j| \le \delta$, setting $T := 2n$ gives $\delta = 1/(4n - 1)$ and therefore
+\[
+|E_k(z)| < \left(1 + \frac{1}{4n - 1}\right)^{n-1} - 1 < e^{1/4} - 1 < 0.29 < \frac{\sqrt{2}}{4} = |P_k(z)|
+\]
+uniformly on $\Gamma_k(T)$. By Rouch\'e's theorem, $f_T + i \alpha f_T$ has at least one root inside $\Gamma_k(T) \subset S_k(T)$ for each $1 \le k \le n$; since the $n$ strips $S_1(T), \dots, S_n(T)$ are pairwise disjoint and $\deg(f_T + i \alpha f_T) = n$, each $S_k(T)$ contains exactly one root. Because $t \mapsto f_t(z) + i f_t(z + 1)$ is a continuous family of degree-$n$ polynomials with constant nonzero leading coefficient $1 + i$, its roots vary continuously on $[1, T]$. By Lemma~\ref{lem:hb-orientation} and Lemma~\ref{lem:add-barrier}, no root ever hits $\partial S_k(t)$ (the real axis or the vertical rays $\RePart z = x_k(t) - 1, x_k(t)$) for any $t \in [1, T]$. Hence the number of roots in $S_k(t)$ (counted with multiplicity) is locally constant on the connected interval $[1, T]$, so it equals $1$ at $t = 1$. Thus $x_k - 1 < \RePart z_k < x_k$ for all $1 \le k \le n$, i.e., $f \succ g \succ \alpha f$.
 
 \medskip
 \noindent\textbf{Case 2: $q > 1$.}
@@ -566,21 +644,35 @@ Translating the fixed point $x_* = -b/(q-1)$ to $0$, we may assume $\alpha(x) = 
 \[
 f(z) + i (\alpha f)(z) = c z^m \big(\tilde{f}(z) + i q^m \tilde{f}(q z)\big).
 \]
-The $m$ roots at $z = 0$ contribute $m$ real parts equal to $0$ (matching the $m$ common roots of $f$ and $\alpha f$ at $0$). If $p = 0$, we are done. Otherwise, since $\tilde{f} \succ \alpha \tilde{f}$ and $q^m > 0$, the Hermite-Biehler theorem places all $p$ roots of $\tilde{f}(z) + i q^m \tilde{f}(q z)$ strictly in $\mathbb{C}_-$. Every such root satisfies
+The $m$ roots at $z = 0$ contribute $m$ real parts equal to $0$ (matching the $m$ common roots of $f$ and $\alpha f$ at $0$). If $p = 0$, we are done. Otherwise, since $\tilde{f} \succ \alpha \tilde{f}$ and $\lc(q^m \tilde{f}(qz)) = q^n > 0$, Lemma~\ref{lem:hb-orientation} places all $p$ roots of $\tilde{f}(z) + i q^m \tilde{f}(q z)$ strictly in $\mathbb{C}_-$. Every such root satisfies
 \[
 \prod_{j=1}^p \frac{z - r_j/q}{z - r_j} = \frac{\tilde{f}(q z)}{q^p \tilde{f}(z)} = \frac{i}{q^n} \in i \mathbb{R}_{>0},
 \]
 and hence $\sum_{j=1}^p \theta_{[r_j/q, r_j]}(z) \equiv \frac{\pi}{2} \pmod{2\pi}$. By Lemma~\ref{lem:mult-barrier}, no root in $\mathbb{C}_-$ lies on any vertical ray $\RePart z = r_k/q$ or $\RePart z = r_k$.
 
-Deform the positive roots continuously via $r_j(t) := r_1 (r_j / r_1)^t$ for $t \ge 1$, preserving $r_{j+1}(t)/r_j(t) \ge q^{2t} \ge q^2$. As $t \to \infty$, on a small disk around $z_k^{\mathrm{asymp}}(t)$ defined below, we have $(z - r_j(t))/(z - r_j(t)/q) \to 1$ for $j < k$ and $\to q$ for $j > k$, so the root equation approaches
+Deform the positive roots continuously via $r_j(t) := r_1 (r_j / r_1)^t$ for $t \ge 1$, preserving $r_{j+1}(t)/r_j(t) \ge q^{2t} \ge q^2$. Fix $k \in \{1, \dots, p\}$, set $c_k := q^{p - k - n} = q^{-m - k} > 0$, and define the $t$-independent point
 \[
-\frac{z - r_k(t)/q}{z - r_k(t)} = i c_k, \qquad c_k := q^{p - k - n} = q^{-m - k} > 0,
+\zeta_k := \frac{(q^{-1} + c_k^2) - i c_k(1 - q^{-1})}{1 + c_k^2},
 \]
-whose unique solution is
+which satisfies $\RePart \zeta_k \in (q^{-1}, 1)$ and $\ImPart \zeta_k < 0$ strictly (since $c_k > 0$ and $q > 1$). Choose $\varepsilon_k := \frac{1}{2} \min(\RePart \zeta_k - q^{-1},\, 1 - \RePart \zeta_k,\, |\ImPart \zeta_k|) > 0$, so the closed disk $|w - \zeta_k| \le \varepsilon_k$ lies strictly inside $(q^{-1}, 1) \times (-\infty, 0)$, and every point $w$ on the circle $\gamma_k := \{w : |w - \zeta_k| = \varepsilon_k\}$ satisfies $q^{-1} < |w| < \sqrt{2}$. Rescaling $z = r_k(t) w$ transforms the root equation $\tilde{f}_t(z) + i q^m \tilde{f}_t(q z) = 0$ on $r_k(t)\gamma_k$ into $P_k(w) + E_{k,t}(w) = 0$, where
 \[
-z_k^{\mathrm{asymp}}(t) = \frac{(q^{-1} + c_k^2) - i c_k(1 - q^{-1})}{1 + c_k^2} r_k(t).
+P_k(w) := (w - q^{-1}) - i c_k (w - 1) = (1 - i c_k)(w - \zeta_k)
 \]
-Since $c_k > 0$ and $q > 1$, we have $\RePart z_k^{\mathrm{asymp}}(t) \in (r_k(t)/q, r_k(t))$ strictly and $\ImPart z_k^{\mathrm{asymp}}(t) < 0$ strictly. By Rouch\'e's theorem and continuity back to $t = 1$, each open strip $(r_k/q, r_k) \times (-\infty, 0)$ contains exactly one root of $\tilde{f}(z) + i q^m \tilde{f}(q z)$. Thus $f \succeq g \succeq \alpha f$, and when $m = 0$ (i.e., $f(x_*) \neq 0$) we have $f \succ g \succ \alpha f$.
+and
+\[
+E_{k,t}(w) := -i c_k (w - 1) \left(q^{-(p-k)} \prod_{j < k} \frac{w - r_j(t)/r_k(t)}{w - q^{-1} r_j(t)/r_k(t)} \prod_{j > k} \frac{w - r_j(t)/r_k(t)}{w - q^{-1} r_j(t)/r_k(t)} - 1\right).
+\]
+On $\gamma_k$, $|P_k(w)| = \varepsilon_k \sqrt{1 + c_k^2} > 0$ is a positive constant independent of $t$, while $|w - 1| \le 2$. For every $j < k$, $\rho_j := r_j(t)/r_k(t) \le q^{-2t}$; once $q^{2t} \ge 2 q$, $|w - q^{-1}\rho_j| \ge q^{-1} - q^{-2t-1} \ge \frac{1}{2} q^{-1}$, so
+\[
+\left|\frac{w - \rho_j}{w - q^{-1}\rho_j} - 1\right| = \frac{(1 - q^{-1})\rho_j}{|w - q^{-1}\rho_j|} \le 2 q^{1 - 2t}.
+\]
+For every $j > k$, $\sigma_j := r_k(t)/r_j(t) \le q^{-2t}$; once $q^{2t} \ge 4 q$, $|1 - q w \sigma_j| \ge 1 - \sqrt{2} q^{1 - 2t} \ge \frac{1}{2}$, so
+\[
+\left|q^{-1} \frac{w - \sigma_j^{-1}}{w - q^{-1}\sigma_j^{-1}} - 1\right|
+= \left|\frac{1 - w \sigma_j}{1 - q w \sigma_j} - 1\right|
+= \frac{(q - 1)|w|\sigma_j}{|1 - q w \sigma_j|} \le 4 q^{1 - 2t}.
+\]
+Hence $\sup_{w \in \gamma_k} |E_{k,t}(w)| \le 2 c_k \big((1 + 4 q^{1 - 2t})^{p - 1} - 1\big) \to 0$ as $t \to \infty$. Picking $T \ge 1$ large enough that this upper bound is strictly less than $\varepsilon_k \sqrt{1 + c_k^2}$ for every $1 \le k \le p$, Rouch\'e's theorem guarantees one root of $\tilde{f}_T(z) + i q^m \tilde{f}_T(q z)$ inside each pairwise disjoint open strip $S_k(T) := (r_k(T)/q, r_k(T)) \times (-\infty, 0)$. Since the leading coefficient $1 + i q^n$ is nonzero and constant in $t$, and by Lemmas~\ref{lem:hb-orientation} and~\ref{lem:mult-barrier} no root crosses $\partial S_k(t)$ on $[1, T]$, the root count in $S_k(t)$ stays equal to $1$ down to $t = 1$. Thus $f \succeq g \succeq \alpha f$, and when $m = 0$ (i.e., $f(x_*) \neq 0$) we have $f \succ g \succ \alpha f$.
 
 \medskip
 \noindent\textbf{Case 3: $0 < q < 1$.}
@@ -804,10 +896,10 @@ confirming directly why $u_2 > q u_1$ (equivalently $r_2^{(2)} > q r_1^{(2)} + 1
 To ensure complete transparency and machine-checkable reproducibility, all algebraic identities, exact rational certificates, and numerical diagnostics supporting Theorems~\ref{thm:fq101}, \ref{thm:fq102}, \ref{thm:fq103}, and~\ref{thm:fq104} are independently verified in the public companion repository \url{https://github.com/lluiseriksson/fisk-q-interlacing-resolution} across four complementary layers:
 
 \begin{enumerate}[label=(\alph*), leftmargin=2em, itemsep=2pt]
-\item \textbf{Zero-float exact rational verification (\texttt{verify/verify\_zero\_float.py}):} Audited by Python AST inspection to contain zero floating-point calls, zero floating-point literals, and zero floating-point imports. Using exact \texttt{fractions.Fraction} arithmetic, it verifies: Theorem~\ref{thm:fq101} equality and degree reduction across $q \in \{1/2, 2/3, 1, 3/2, 2, 3\}$ and $2 \le n \le 6$; Theorem~\ref{thm:fq102} operator identity, geometric root factorization, rational refutations ($(7/6)^2 < 3/2$, $(11/8)^2 < 2$, $(65/48)^2 < 2$), exact rational bracketing of $\phi$ and $q_*$, and exact double-root certificates at $(q = 5/4, n_0 = 4, t_* = 8404/7625)$ and $(q = 3/2, n_0 = 6, t_* = 94232/51273)$; Theorem~\ref{thm:fq103} Gaussian-rational $n = 2$ identity, sharpness counterexamples at $d = 7/10$ and $d = 18/25$, and telescoping rational identities; and Theorem~\ref{thm:fq104} affine rescaling equivalence~\eqref{eq:Hn-Cn}, all four shift identities~\eqref{eq:id1}, \eqref{eq:id2}, \eqref{eq:IdA}, \eqref{eq:IdB} for $1 \le n \le 6$, and the $n = 2$ discriminant identity.
-\item \textbf{50-digit multiprecision check (\texttt{verify/hp\_check.py}):} Uses \texttt{mpmath} at 50 decimal digits (including 50-digit Aberth-Ehrlich root finding up to degree $n = 20$ for Theorem~\ref{thm:fq103}) to cross-verify all four theorems, high-precision roots of $q^3 - q^2 - 2q - 1 = 0$, and $q$-Charlier root separation for $a \in \{10^{-3}, 10^{-1}, 1/2, 1, 5\}$.
+\item \textbf{Zero-float exact rational verification (\texttt{verify/verify\_zero\_float.py}):} Audited by Python AST inspection to contain zero floating-point calls, zero floating-point literals, and zero floating-point imports. Using exact \texttt{fractions.Fraction} arithmetic, it verifies: Theorem~\ref{thm:fq101} equality and degree reduction across $q \in \{1/2, 2/3, 1, 3/2, 2, 3\}$ and $2 \le n \le 6$; Theorem~\ref{thm:fq102} operator identity, geometric root factorization, zero-root identity~\eqref{eq:dqsym-zero-id}, supergolden factorization $P(\psi^2) = (\psi^3 - \psi^2 - 1)(\psi^3 + \psi^2 + 1)$, rational refutations ($(7/6)^2 < 3/2$, $(11/8)^2 < 2$, $(65/48)^2 < 2$), exact rational bracketing of $\phi$ and $q_*$, and exact double-root certificates at $(q = 5/4, n_0 = 4, t_* = 8404/7625)$ and $(q = 3/2, n_0 = 6, t_* = 94232/51273)$; Theorem~\ref{thm:fq103} Gaussian-rational $n = 2$ identity, sharpness counterexamples at $d = 7/10$ and $d = 18/25$, and telescoping rational identities; and Theorem~\ref{thm:fq104} affine rescaling equivalence~\eqref{eq:Hn-Cn}, all four shift identities~\eqref{eq:id1}, \eqref{eq:id2}, \eqref{eq:IdA}, \eqref{eq:IdB} for $1 \le n \le 6$, and the $n = 2$ discriminant identity.
+\item \textbf{50-digit multiprecision check (\texttt{verify/hp\_check.py}):} Uses \texttt{mpmath} at 50 decimal digits (including 50-digit Aberth-Ehrlich root finding up to degree $n = 20$ for Theorem~\ref{thm:fq103}) to cross-verify all four theorems, high-precision roots of $q^3 - q^2 - 2q - 1 = 0$, zero-root polynomials $x^m \prod_{j=0}^{n-1}(x - q^j)$ ($m = 1, 2, 3$) at $q = q_*$ and $q = 2.2$ confirming~\eqref{eq:dqsym-zero-sep}, and $q$-Charlier root separation for $a \in \{10^{-3}, 10^{-1}, 1/2, 1, 5\}$.
 \item \textbf{Automated test suite (\texttt{tests/test\_all.py}):} Runs under \texttt{pytest -W error} and includes adversarial negative controls confirming that each theorem's sharpness boundary is detected as expected.
-\item \textbf{Lean~4.36.0 \texttt{Init}-only formalization (\texttt{lean/FiskQInterlacing.lean}):} Compiles with \texttt{-DwarningAsError=true}, zero \texttt{sorry}, zero \texttt{admit}, zero \texttt{native\_decide}, and axioms strictly contained in $\{\texttt{propext}, \texttt{Quot.sound}\}$ (verified by \texttt{lean/AuditAxioms.lean}). It formally proves 13 core algebraic theorems and certificates spanning all four problems, including the quadratic $q$-separation inequality, cubic geometric equality, concrete Q102 refutations, 10-digit rational brackets for $\phi$ and $q_*$, the $t_* - 1$ factorization, the cleared-denominator double-root certificate at $(q = 5/4, n_0 = 4)$, the $n = 2$ Gaussian identity and sharpness counterexamples for Q103, exact telescoping sums, the $n = 2$ $q$-Charlier discriminant identity, and universal verification of~\eqref{eq:id1}, \eqref{eq:id2}, \eqref{eq:IdA}, \eqref{eq:IdB} for $n = 2, 3$.
+\item \textbf{Lean~4.36.0 \texttt{Init}-only formalization (\texttt{lean/FiskQInterlacing.lean}):} Compiles with \texttt{-DwarningAsError=true}, zero \texttt{sorry}, zero \texttt{admit}, zero \texttt{native\_decide}, and axioms strictly contained in $\{\texttt{propext}, \texttt{Quot.sound}\}$ (verified by \texttt{lean/AuditAxioms.lean}). This formalization covers the finite-degree algebraic core and exact certificates (not the analytic/transcendental parts of the general theorems): specifically, 14 constructive theorems spanning the quadratic $q$-separation inequality, cubic geometric equality, concrete Q102 refutations, the supergolden factorization $P(\psi^2) = (\psi^3 - \psi^2 - 1)(\psi^3 + \psi^2 + 1)$, 10-digit rational brackets for $\phi$ and $q_*$, the $t_* - 1$ factorization, the cleared-denominator double-root certificate at $(q = 5/4, n_0 = 4)$, the $n = 2$ Gaussian identity and sharpness counterexamples for Q103, exact telescoping sums, the $n = 2$ $q$-Charlier discriminant identity, and universal verification of~\eqref{eq:id1}, \eqref{eq:id2}, \eqref{eq:IdA}, \eqref{eq:IdB} for $n = 2, 3$.
 \end{enumerate}
 
 \begin{thebibliography}{9}

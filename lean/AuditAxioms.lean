@@ -4,6 +4,7 @@ import FiskQInterlacing
 #print axioms FiskQInterlacing.quadratic_q_sep_ineq
 #print axioms FiskQInterlacing.fq101_cubic_geometric_equality
 #print axioms FiskQInterlacing.fq102_concrete_refutations
+#print axioms FiskQInterlacing.fq102_supergolden_factorization
 #print axioms FiskQInterlacing.fq102_golden_and_supergolden_brackets
 #print axioms FiskQInterlacing.fq102_tstar_minus_one_identity
 #print axioms FiskQInterlacing.fq102_double_root_q54_n4

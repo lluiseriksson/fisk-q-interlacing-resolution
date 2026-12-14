@@ -273,6 +273,18 @@ theorem fq102_concrete_refutations :
     (65 : Int) ^ 2 < 2 * (48 : Int) ^ 2 := by
   decide
 
+/-- Exact supergolden factorization over Z:
+    P(psi^2) = (psi^2)^3 - (psi^2)^2 - 2 psi^2 - 1 = (psi^3 - psi^2 - 1)(psi^3 + psi^2 + 1). -/
+theorem fq102_supergolden_factorization (psi : Int) :
+    let q := psi ^ 2
+    q ^ 3 - q ^ 2 - 2 * q - 1 = (psi ^ 3 - psi ^ 2 - 1) * (psi ^ 3 + psi ^ 2 + 1) := by
+  let qp : P1 := pow1 x1 2
+  let lhs : P1 := sub1 (sub1 (sub1 (pow1 qp 3) (pow1 qp 2)) (mul1 (c1 2) qp)) (c1 1)
+  let rhs : P1 := mul1 (sub1 (sub1 (pow1 x1 3) (pow1 x1 2)) (c1 1))
+                       (add1 (add1 (pow1 x1 3) (pow1 x1 2)) (c1 1))
+  have h := ev1_eq psi lhs rhs (by decide)
+  simpa only [lhs, rhs, qp, ev1_add, ev1_sub, ev1_mul, ev1_pow, ev1_c, ev1_x] using h
+
 /-- Exact cleared-denominator bracketing of the golden ratio phi (root of x^2 - x - 1 = 0)
     and the supergolden square q_* = psi^2 (root of x^3 - x^2 - 2x - 1 = 0) to 10 decimal digits. -/
 theorem fq102_golden_and_supergolden_brackets :

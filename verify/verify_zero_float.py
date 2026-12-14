@@ -279,6 +279,26 @@ def verify_theorem2_fq102() -> None:
         assert poly_eval(ds, q) == 0, f"D_q^sym(q) != 0 for q={q}"
         assert poly_eval(poly_deriv(ds), q) == 0, f"(D_q^sym)'(q) != 0 for q={q}"
 
+    # 5) Exact zero-root identity for f(x) = x^m * F(x):
+    #    D_q^sym(x^m F)(x) == (q/(q+1)) * x^{m-1} * (h_tilde(x) + q^{-m} * h_tilde(q^{-1} x))
+    #    where h_tilde(x) = (q^m F(q x) - F(x)) / (q - 1).
+    for q in [Fraction(3, 2), Fraction(2), Fraction(11, 5)]:
+        F = poly_from_roots([Fraction(1), q, q * q])
+        for m in [1, 2, 3]:
+            f_zm = [Fraction(0)] * m + F
+            lhs = d_q_sym(f_zm, q)
+            F_qx = poly_subst_scale(F, q)
+            ht = poly_scale(poly_sub(poly_scale(F_qx, q ** m), F), Fraction(1) / (q - 1))
+            ht_inv = poly_subst_scale(ht, Fraction(1) / q)
+            rhs_inner = poly_scale(poly_add(ht, poly_scale(ht_inv, Fraction(1) / (q ** m))), q / (q + 1))
+            rhs = [Fraction(0)] * (m - 1) + rhs_inner
+            assert poly_equal(lhs, rhs), f"Zero-root D_q^sym identity failed q={q}, m={m}"
+
+    # 6) Exact polynomial identity P(psi^2) = (psi^3 - psi^2 - 1)(psi^3 + psi^2 + 1)
+    for psi in [Fraction(1), Fraction(3, 2), Fraction(2), Fraction(7, 5)]:
+        q_val = psi * psi
+        assert q_val ** 3 - q_val ** 2 - 2 * q_val - 1 == (psi ** 3 - psi ** 2 - 1) * (psi ** 3 + psi ** 2 + 1)
+
 
 def verify_theorem3_fq103() -> None:
     """

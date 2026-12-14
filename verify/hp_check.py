@@ -245,6 +245,28 @@ def main() -> int:
     hp_check_theorem3()
     hp_check_theorem4()
     print("HP_THEOREM_1_PASS")
+
+    # Verify zero-root polynomials f(x) = x^m prod_{j=0}^{n-1}(x - q^j) at q = q_* and q = 2.2
+    q_star_z = mp.findroot(lambda q: q ** 3 - q ** 2 - 2 * q - 1, mp.mpf("2.15"))
+    for q_z in [q_star_z, mp.mpf("2.2")]:
+        for m in [1, 2, 3]:
+            for n in [2, 3, 4]:
+                p = [mp.mpf(1)]
+                for j in range(n):
+                    rj = q_z ** j
+                    nxt = [mp.mpf(0)] * (len(p) + 1)
+                    for idx, c in enumerate(p):
+                        nxt[idx] -= c * rj
+                        nxt[idx + 1] += c
+                    p = nxt
+                f_z = [mp.mpf(0)] * m + p
+                ds_z = [f_z[i] * (q_z ** i - q_z ** (-i)) / (q_z - q_z ** (-1)) for i in range(1, len(f_z))]
+                pos_roots = sorted([mp.re(r) for r in mp_polyroots_desc(list(reversed(ds_z[m - 1:])), maxsteps=500, extraprec=50)])
+                sep_z = min(pos_roots[j + 1] / pos_roots[j] for j in range(len(pos_roots) - 1))
+                bound_m = (q_z ** (m + 1)) / (q_z ** m + 1)
+                assert sep_z > bound_m, f"Zero-root sep failed: q={q_z}, m={m}, n={n}, sep={sep_z}"
+                assert sep_z > (q_z ** 2) / (q_z + 1)
+
     print("HP_THEOREM_2_PASS")
     print("HP_THEOREM_3_PASS")
     print("HP_THEOREM_4_PASS")
