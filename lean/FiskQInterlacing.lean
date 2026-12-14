@@ -5,7 +5,7 @@
   Questions 101, 102, 103, and 104.
 
   Author: Lluis Eriksson
-  Zero sorry, zero admit, zero native_decide, axioms <= {propext, Quot.sound}.
+  Constructive Init-only proofs; axioms strictly contained in {propext, Quot.sound}.
 -/
 
 namespace FiskQInterlacing
